@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExampleBill } from "@/components/landing/example-bill";
+import { LiveBill } from "@/components/landing/live-bill";
 
 const STEPS = [
   {
@@ -29,13 +29,13 @@ export default function Home() {
             </p>
             <Link
               href="/calculator"
-              className="mt-8 inline-block bg-ink px-6 py-4 text-lg font-semibold text-white hover:bg-ink/90"
+              className="mt-8 inline-block bg-ink px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-ink/90 active:bg-ink-soft"
             >
               Work out my savings
             </Link>
             <p className="mt-4 text-ink-soft">Free, with no login. You see the results before we ask for an email.</p>
           </div>
-          <ExampleBill />
+          <LiveBill />
         </div>
       </section>
 

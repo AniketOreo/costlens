@@ -45,9 +45,12 @@ body {
   text-wrap: balance;
 }
 
-/* The bill shrinks once on load, so the eye follows the saving. */
+/* Bars slide to their new length. On load, the saving sweeps in from the left. */
 @media (prefers-reduced-motion: no-preference) {
-  .bar-saved {
+  .bar {
+    transition: width 200ms ease-out;
+  }
+  .bar.bg-marker {
     animation: mark 500ms ease-out both;
     transform-origin: left;
   }
@@ -55,5 +58,54 @@ body {
     from {
       transform: scaleX(0);
     }
+  }
+}
+
+/* A tall hit area around a thin track, so it is easy to grab with a thumb. */
+.slider {
+  --slider-rest: color-mix(in srgb, var(--color-ink-soft) 45%, transparent);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  height: 2.75rem;
+  touch-action: pan-y;
+  width: 100%;
+}
+.slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--color-ink) var(--filled), var(--slider-rest) var(--filled));
+  height: 4px;
+}
+.slider::-moz-range-track {
+  background: linear-gradient(to right, var(--color-ink) var(--filled), var(--slider-rest) var(--filled));
+  height: 4px;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--color-marker);
+  border: 2px solid var(--color-ink);
+  height: 1.5rem;
+  margin-top: calc(2px - 0.75rem);
+  width: 1rem;
+}
+.slider::-moz-range-thumb {
+  background: var(--color-marker);
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  box-sizing: border-box;
+  height: 1.5rem;
+  width: 1rem;
+}
+.slider:active::-webkit-slider-thumb {
+  background: var(--color-ink);
+}
+.slider:active::-moz-range-thumb {
+  background: var(--color-ink);
+}
+
+/* Keeps a focused field clear of the bill pinned to the bottom of small screens. */
+@media (max-width: 63.99rem) {
+  :root:has(.pinned-bill) {
+    scroll-padding-bottom: 8rem;
   }
 }

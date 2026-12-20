@@ -27,9 +27,7 @@ export function ResultsSummary({ report }: { report: CostReport }) {
           </div>
         ))}
       </dl>
-      <p className="mt-5 max-w-prose text-ink-soft">
-        {advice}
-      </p>
+      <p className="mt-5 max-w-prose text-ink-soft">{advice}</p>
     </section>
   );
 }

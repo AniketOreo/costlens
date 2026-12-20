@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import { Slider } from "@/components/bill/slider";
+import { formatCount } from "@/lib/format";
+import { parseAmount, parseShare } from "@/lib/workload/draft";
 
 type FieldProps = { id: string; label: string; hint?: ReactNode; error?: string };
 
 const control =
-  "w-full border bg-white px-3 py-3 text-base hover:border-ink disabled:opacity-60 " +
+  "w-full border bg-white px-3 py-3 text-base transition-colors hover:border-ink " +
   "aria-invalid:border-alert aria-invalid:outline aria-invalid:outline-alert border-ink-soft";
 
 const describedBy = ({ id, hint, error }: FieldProps) =>
@@ -30,8 +33,17 @@ export function NumberField({
   value,
   onChange,
   unit,
+  presets,
+  children,
   ...field
-}: FieldProps & { value: string; onChange: (value: string) => void; unit?: string }) {
+}: FieldProps & {
+  value: string;
+  onChange: (value: string) => void;
+  unit?: string;
+  children?: ReactNode;
+  /** Typical sizes, for people who don't know their own. */
+  presets?: Record<string, number>;
+}) {
   return (
     <div>
       <label htmlFor={field.id} className="mb-1.5 block font-medium">
@@ -55,8 +67,45 @@ export function NumberField({
           </span>
         )}
       </div>
+      {presets && (
+        <div role="group" aria-label={`Typical sizes for ${field.label.toLowerCase()}`} className="mt-2 flex gap-2">
+          {Object.entries(presets).map(([name, amount]) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={parseAmount(value) === amount}
+              onClick={() => onChange(formatCount(amount))}
+              className="min-h-11 flex-1 cursor-pointer border border-ledger-line px-1 text-sm transition-colors hover:border-ink active:bg-marker aria-pressed:border-ink aria-pressed:bg-ledger"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {children}
       <Messages {...field} />
     </div>
+  );
+}
+
+/** A percentage that can be typed or dragged. */
+export function ShareField({
+  value,
+  onChange,
+  ...field
+}: FieldProps & { value: string; onChange: (value: string) => void }) {
+  const share = parseShare(value);
+  const percent = share >= 0 && share <= 1 ? Math.round(share * 100) : 0;
+  return (
+    <NumberField {...field} unit="%" value={value} onChange={onChange}>
+      <Slider
+        label={`${field.label}, slider`}
+        max={100}
+        value={percent}
+        valueText={`${percent}%`}
+        onChange={(next) => onChange(String(next))}
+      />
+    </NumberField>
   );
 }
 
@@ -98,11 +147,11 @@ export function ChoiceField<Value extends string>({
 }) {
   return (
     <div role="radiogroup" aria-label={field.label} aria-describedby={describedBy(field)}>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 @xl:grid-cols-3">
         {(Object.keys(options) as Value[]).map((option, index) => (
           <label
             key={option}
-            className={`flex cursor-pointer gap-3 border p-4 hover:border-ink has-checked:border-ink has-checked:bg-ledger ${
+            className={`flex cursor-pointer gap-3 border p-4 transition-colors hover:border-ink active:bg-ledger has-checked:border-ink has-checked:bg-ledger ${
               field.error ? "border-alert" : "border-ink-soft"
             }`}
           >

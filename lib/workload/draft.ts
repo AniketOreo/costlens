@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { MAX_WORKLOAD_LINES, Quality, TaskType, WorkloadLine, type Workload } from "@/lib/contracts";
+import { MAX_WORKLOAD_LINES, Quality, TaskType, WorkloadLine } from "@/lib/contracts";
+import { formatCount } from "@/lib/format";
 import type { CatalogModel } from "@/lib/pricing/types";
 
 const typed = z.string().max(20);
@@ -80,37 +81,44 @@ export function parseShare(text: string): number {
 export const asksAboutCaching = (model?: CatalogModel) => !!model?.cache && !model.cache.automatic;
 export const asksAboutBatching = (model?: CatalogModel) => !!model?.bands.some((band) => band.batchInput !== null);
 
-export type ParsedDraft =
-  | { ok: true; workload: Workload }
-  | { ok: false; errors: Record<LineDraft["id"], LineErrors> };
+export type ParsedLine = { ok: true; line: WorkloadLine } | { ok: false; errors: LineErrors };
 
 /** Limits come from `WorkloadLine`, so the form and the API can't disagree. */
-export function parseDraft(draft: Draft, models: CatalogModel[]): ParsedDraft {
-  const lines: WorkloadLine[] = [];
-  const errors: Record<LineDraft["id"], LineErrors> = {};
-
-  for (const { id, ...line } of draft.lines) {
-    const model = models.find((candidate) => candidate.id === line.modelId);
-    const parsed = WorkloadLine.safeParse({
-      ...line,
-      modelId: model?.id,
-      requestsPerMonth: parseAmount(line.requestsPerMonth),
-      avgInputTokens: parseAmount(line.avgInputTokens),
-      avgOutputTokens: parseAmount(line.avgOutputTokens),
-      repeatedPrefixShare: parseShare(line.repeatedPrefixShare),
-      delayTolerantShare: parseShare(line.delayTolerantShare),
-      // A box ticked for another model is hidden now, so it must not count.
-      alreadyCaching: line.alreadyCaching && asksAboutCaching(model),
-      alreadyBatching: line.alreadyBatching && asksAboutBatching(model),
-    });
-    if (parsed.success) lines.push(parsed.data);
-    else {
-      const fields = parsed.error.issues.map((issue) => issue.path[0] as keyof WorkloadLine);
-      errors[id] = Object.fromEntries(fields.map((field) => [field, ERRORS[field]]));
-    }
-  }
-  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, workload: { lines } };
+export function parseLine(line: LineDraft, models: CatalogModel[]): ParsedLine {
+  const model = models.find((candidate) => candidate.id === line.modelId);
+  const parsed = WorkloadLine.safeParse({
+    modelId: model?.id,
+    taskType: line.taskType,
+    quality: line.quality,
+    requestsPerMonth: parseAmount(line.requestsPerMonth),
+    avgInputTokens: parseAmount(line.avgInputTokens),
+    avgOutputTokens: parseAmount(line.avgOutputTokens),
+    repeatedPrefixShare: parseShare(line.repeatedPrefixShare),
+    delayTolerantShare: parseShare(line.delayTolerantShare),
+    // A box ticked for another model is hidden now, so it must not count.
+    alreadyCaching: line.alreadyCaching && asksAboutCaching(model),
+    alreadyBatching: line.alreadyBatching && asksAboutBatching(model),
+  });
+  if (parsed.success) return { ok: true, line: parsed.data };
+  const fields = parsed.error.issues.map((issue) => issue.path[0] as keyof WorkloadLine);
+  return { ok: false, errors: Object.fromEntries(fields.map((field) => [field, ERRORS[field]])) };
 }
+
+/** The reverse of `parseLine`, for numbers that didn't come from typing. */
+export function draftFromLine(id: number, line: WorkloadLine): LineDraft {
+  const percent = (share: number) => (share === 0 ? "" : String(Math.round(share * 1000) / 10));
+  return {
+    ...line,
+    id,
+    requestsPerMonth: formatCount(line.requestsPerMonth),
+    avgInputTokens: formatCount(line.avgInputTokens),
+    avgOutputTokens: formatCount(line.avgOutputTokens),
+    repeatedPrefixShare: percent(line.repeatedPrefixShare),
+    delayTolerantShare: percent(line.delayTolerantShare),
+  };
+}
+
+export const isEmptyDraft = (draft: Draft) => JSON.stringify(draft) === JSON.stringify(EMPTY_DRAFT);
 
 /** Reads a saved draft. Anything unreadable gives an empty form, never an error. */
 export function readDraft(saved: string | null): Draft {

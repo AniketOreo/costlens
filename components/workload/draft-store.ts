@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { EMPTY_DRAFT, readDraft, type Draft } from "@/lib/workload/draft";
+import type { WorkloadLine } from "@/lib/contracts";
+import { draftFromLine, EMPTY_DRAFT, isEmptyDraft, readDraft, type Draft } from "@/lib/workload/draft";
 
 const KEY = "costlens.workload";
 
@@ -22,6 +23,16 @@ export function saveDraft(draft: Draft) {
     // Blocked or full, as above.
   }
   listeners.forEach((notify) => notify());
+}
+
+/** Puts a ready-made line in the form. Asks before replacing entries, and returns false if the visitor says no. */
+export function offerLine(line: WorkloadLine): boolean {
+  current ??= load();
+  const next: Draft = { lines: [draftFromLine(1, line)] };
+  const safe = isEmptyDraft(current) || JSON.stringify(current) === JSON.stringify(next);
+  if (!safe && !window.confirm("Replace what you’ve entered in the calculator with this example?")) return false;
+  saveDraft(next);
+  return true;
 }
 
 function subscribe(notify: () => void) {

@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "@/lib/pricing/catalog";
-import { EMPTY_DRAFT, parseAmount, parseDraft, parseShare, readDraft, type LineDraft } from "@/lib/workload/draft";
+import {
+  draftFromLine,
+  EMPTY_DRAFT,
+  parseAmount,
+  parseLine,
+  parseShare,
+  readDraft,
+  type LineDraft,
+} from "@/lib/workload/draft";
+import { EXAMPLE_LINE } from "@/lib/workload/example";
 
 const line: LineDraft = {
   id: 1,
@@ -15,7 +24,7 @@ const line: LineDraft = {
   alreadyCaching: true,
   alreadyBatching: true,
 };
-const parse = (...lines: LineDraft[]) => parseDraft({ lines }, CATALOG.models);
+const parse = (draft: LineDraft) => parseLine(draft, CATALOG.models);
 
 describe("reading typed numbers", () => {
   it("accepts the ways people write large numbers", () => {
@@ -38,44 +47,48 @@ describe("checking a draft", () => {
   it("turns a complete draft into a workload", () => {
     expect(parse(line)).toEqual({
       ok: true,
-      workload: {
-        lines: [
-          {
-            modelId: "claude-opus-5-5",
-            requestsPerMonth: 200_000,
-            avgInputTokens: 3000,
-            avgOutputTokens: 400,
-            taskType: "chat",
-            quality: "good_enough",
-            repeatedPrefixShare: 0.6,
-            delayTolerantShare: 0,
-            alreadyCaching: true,
-            alreadyBatching: true,
-          },
-        ],
+      line: {
+        modelId: "claude-opus-5-5",
+        requestsPerMonth: 200_000,
+        avgInputTokens: 3000,
+        avgOutputTokens: 400,
+        taskType: "chat",
+        quality: "good_enough",
+        repeatedPrefixShare: 0.6,
+        delayTolerantShare: 0,
+        alreadyCaching: true,
+        alreadyBatching: true,
       },
     });
   });
 
-  it("names every field that needs fixing, on the right line", () => {
-    const result = parse(line, { ...line, id: 7, modelId: "", requestsPerMonth: "0", repeatedPrefixShare: "101" });
+  it("names every field that needs fixing", () => {
+    const result = parse({ ...line, modelId: "", requestsPerMonth: "0", repeatedPrefixShare: "101" });
     if (result.ok) throw new Error("expected errors");
-    expect(Object.keys(result.errors)).toEqual(["7"]);
-    expect(Object.keys(result.errors[7]).sort()).toEqual(["modelId", "repeatedPrefixShare", "requestsPerMonth"]);
+    expect(Object.keys(result.errors).sort()).toEqual(["modelId", "repeatedPrefixShare", "requestsPerMonth"]);
   });
 
   it("asks again for a model that has left the catalog", () => {
-    expect(parse({ ...line, modelId: "gone" })).toMatchObject({ ok: false, errors: { 1: { modelId: expect.stringContaining("model") } } });
+    expect(parse({ ...line, modelId: "gone" })).toMatchObject({ ok: false, errors: { modelId: expect.stringContaining("model") } });
   });
 
   it("ignores ticked boxes that the chosen model doesn't show", () => {
     // OpenAI caches automatically, and Together has no batch discount.
     expect(parse({ ...line, modelId: "gpt-6.2-sol" })).toMatchObject({
-      workload: { lines: [{ alreadyCaching: false, alreadyBatching: true }] },
+      line: { alreadyCaching: false, alreadyBatching: true },
     });
     expect(parse({ ...line, modelId: "together/glm-5.3-flash" })).toMatchObject({
-      workload: { lines: [{ alreadyBatching: false }] },
+      line: { alreadyBatching: false },
     });
+  });
+});
+
+describe("filling in the form from the landing page", () => {
+  it("gives back exactly the same workload", () => {
+    for (const shares of [{}, { repeatedPrefixShare: 0, delayTolerantShare: 0.55 }]) {
+      const example = { ...EXAMPLE_LINE, ...shares };
+      expect(parse(draftFromLine(1, example))).toEqual({ ok: true, line: example });
+    }
   });
 });
 

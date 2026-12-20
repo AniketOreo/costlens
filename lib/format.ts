@@ -9,7 +9,7 @@ const price = new Intl.NumberFormat("en-US", {
 });
 
 /** Whole dollars, with cents below $10 so that a small bill doesn't read as $0. */
-export const formatUsd = (amount: number) => (amount < 10 ? cents : whole).format(amount);
+export const formatUsd = (amount: number) => (amount > 0 && amount < 10 ? cents : whole).format(amount);
 
 /** A price per 1M tokens, which can be a fraction of a cent. */
 export const formatPrice = (amount: number) => price.format(amount);
