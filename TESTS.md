@@ -10,7 +10,7 @@ Run the unit and database tests with `npm test`, and the browser tests with `npm
 | `tests/pricing/catalog.test.ts` | Every price has an official source and date, every recommended model has a public score, and `PRICING_SOURCES.md` and `MODEL_TIERS.md` match the code |
 | `tests/intake/schema.test.ts` | LLM output: accepts a draft with gaps; rejects unsupported task types, numbers sent as text and missing fields. Also the description length limit |
 | `tests/database/migration.test.ts` | The real migration on in-process Postgres: rate limit, daily LLM spend cap, lead saving, email queue, and no access for browser roles |
-| `tests/e2e/landing.spec.ts` | Landing page to calculator, no sideways scrolling, accessibility, health check and security headers. Runs on desktop and mobile |
-| `tests/e2e/calculator.spec.ts` | The form in a browser: result, errors and focus, adding and removing workloads, entries kept after a reload, and accessibility. Runs on desktop and mobile |
+| `tests/e2e/landing.spec.ts` | Landing page to calculator, the live example and carrying its numbers over, no sideways scrolling, accessibility, health check and security headers. Runs on desktop and mobile |
+| `tests/e2e/calculator.spec.ts` | The form in a browser: the live bill, sliders and quick sizes, result, errors and focus, adding, folding and removing workloads, entries kept after a reload, and accessibility. Runs on desktop and mobile |
 
 `npm run check:prices` isn't a test, because it needs the network. It compares our prices with two community lists.
