@@ -25,6 +25,9 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D40 | Nothing is guessed from an unclear number such as "40.000" | It could mean 40 or 40,000, a 1,000-fold error | One more error message | |
 | D41 | The bill updates as people type, with no request to a server | The engine is plain TypeScript, so it runs in the browser and the answer is instant | The prices and the engine are part of the page download | The catalog grows past a few hundred models |
 | D42 | The landing example compares every provider | It gives the same answer as the calculator for the same numbers | The first recommendation people see may be a switch to another provider | |
+| D43 | Nine display currencies, from dated European Central Bank rates kept in the repository | Visitors think in their own currency, and a stored rate needs no API key and can't fail | Rates are as old as the last `npm run update:rates` | |
+| D44 | Providers' prices and the $50 and $1,000 thresholds stay in US dollars | Providers bill in dollars, and the source page has to match what we show | Two currencies on one page for some visitors | |
+| D45 | Dropdowns are native `<select>`s, styled where the browser allows it | Keyboards, screen readers and phone pickers keep working, with no library | Browsers without `appearance: base-select` show their own list | |
 | D8 | Older models can be chosen but never recommended | People still use them, including in the brief's example | More prices to maintain | |
 | D9 | Together AI is the open-weight host | Groq publishes prices for only two text models | No Llama on its serverless list | Groq publishes more |
 | D32 ★ | Quality tiers come from public scores and fixed cutoffs | Anyone can check why a model was placed | The cutoffs are our judgement, and scores are at maximum effort | A per-task benchmark covers all our models |

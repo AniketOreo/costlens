@@ -29,6 +29,7 @@ Open http://localhost:3000. The app currently runs without any keys.
 | `npm run typecheck` | Type-check |
 | `npm test` | Unit and database tests |
 | `npm run check:prices` | Compare our prices with two community lists |
+| `npm run update:rates` | Refresh the exchange rates from the European Central Bank |
 | `npm run test:e2e` | Browser and accessibility tests on a production build |
 
 ## Environment variables
