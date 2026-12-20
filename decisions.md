@@ -1,0 +1,64 @@
+# Decisions
+
+Add a row when a choice would be expensive to reverse or someone will ask "why?". Don't delete old rows: mark them **Replaced by Dn**. Reversals feed `RETRO.md` question 2.
+
+The README still needs its own "Decisions" section with 5 trade-offs. ★ marks good candidates.
+
+## Open
+
+| # | Question | Recommendation | Needed by |
+|---|---|---|---|
+| O1 | Product name | Rename. `costlens` is already an npm package for LLM cost tracking | Dec 20, before the domain |
+| O2 | Domain | A free Student Pack one, if eligible | Dec 20 |
+| O3 | Share of "easy" requests per task | Find a published source, or label it as our judgement | Dec 21 |
+
+## Product and cost engine
+
+| # | Decision | Why | Trade-off | Revisit when |
+|---|---|---|---|---|
+| D1 ★ | Levers run in order: downgrade, routing, batch, caching, Meterline | Each is priced on what's left, so nothing is counted twice | The order affects each lever's share, though not the honesty of the total | Interviews show it confuses people |
+| D2 ★ | Meterline's 20% stays out of the headline and thresholds | Otherwise every efficient setup appears to have savings | A smaller headline number for a lead-generation tool | Never, without asking users |
+| D3 ★ | Cache savings depend on request volume | At low traffic, write fees make caching a loss | Assumes evenly random traffic and one shared prefix | Real usage data is available |
+| D4 | Pick the model with the lowest *final* cost | The cheapest list price may lack batch or caching | Slightly more calculation | |
+| D5 | No routing on "must stay frontier" | It would break the user's own requirement | Shows less saving | Interviews say otherwise |
+| D6 | Batch traffic gets no caching saving | Cache hits in batches aren't guaranteed | Understates some savings | A provider guarantees them |
+| D7 | Ask whether a line already caches or batches | Some providers cache automatically, so the saving may already be in the bill | Two extra inputs | |
+| D8 | Older models can be chosen but never recommended | People still use them, including in the brief's example | More prices to maintain | |
+| D9 | Together AI is the open-weight host | Groq publishes prices for only two text models | No Llama on its serverless list | Groq publishes more |
+
+## Architecture
+
+| # | Decision | Why | Trade-off | Revisit when |
+|---|---|---|---|---|
+| D10 | One Next.js app, not separate frontend and backend | One deployment and shared types | Boundaries need lint rules | A second client needs the API |
+| D11 ★ | The engine runs in the browser *and* on the server | Instant results, and nobody can fake a report | Engine code ships to the browser | |
+| D12 | Reports are permanent snapshots stored as JSON | Shared links must not change | Harder to query single lines | Reporting needs it |
+| D13 | Prices live in code, not the database | Every change is reviewed, tested and sourced | A price change needs a deploy | Prices change weekly |
+| D14 ★ | Postgres handles rate limits and the spend cap, not Redis | One less service, and the cap needs atomic updates | One write per request | About 10,000 reports a day |
+| D15 | Emails go through a database outbox | A Resend outage can't lose a lead | On the free plan, retries run only daily | Vercel Pro |
+| D16 | The browser never contacts Supabase | No public database surface to secure | Every read passes through our server | |
+| D17 | The chart is hand-written SVG | Protects the mobile speed score | More work than a library | More chart types are needed |
+| D18 | Call requests are saved as leads, with no booking tool | Meterline is fictional, so there is no calendar | One less polished step | A real launch |
+
+## AI
+
+| # | Decision | Why | Trade-off | Revisit when |
+|---|---|---|---|---|
+| D19 ★ | Claude Haiku 5.5 does the intake | Extraction is a small-model job, at about $0.0006 a call | May miss subtle wording that a larger model catches | It fails our saved test descriptions |
+| D20 ★ | Reserve the worst-case cost before each call, capped at $4 a day | A cap checked afterwards can be overrun by simultaneous calls | A crash wastes a little of the day's budget | |
+| D21 | If the cap can't be checked, the AI is switched off | Cost safety matters more than convenience | A database outage also disables intake | |
+| D22 | No retries on LLM calls | Bounds cost and waiting; the manual form is the retry | Brief outages are visible | Failures pass 2% |
+| D23 | Unknown values stay empty | Invented numbers would destroy trust | More for the visitor to fill in | |
+
+## Security, privacy and delivery
+
+| # | Decision | Why | Trade-off | Revisit when |
+|---|---|---|---|---|
+| D24 | No free-text names on workload lines | They could expose a company on a public page | Labels are generic | |
+| D25 | The visitor's description is never stored or logged | It may contain confidential details | Harder to debug the prompt | Visitors can opt in |
+| D26 | Reports are hidden from search engines | Links are meant to be shared, not discovered | No search traffic from reports | |
+| D27 | CSP allows inline scripts | Strict nonces would stop pages being static and cached | Weaker script protection | User-written content is ever displayed |
+| D28 | TypeScript 6.0, not the latest 7.1 | Next's lint setup doesn't support 7.1 yet. ESLint 10 was tested and works | Not the newest version | Its supported range widens |
+| D29 | Submit on Dec 24, the deadline, not Dec 23 | Dec 20 to 24 gives exactly the 5 commit days required; Dec 23 gives 4 | No spare day, so every day needs a commit | |
+| D30 | Merge commits, not squash | The reviewer reads the daily history | Noisier log | After submission |
+| D31 | Tests run the real migration on PGlite | Checks the spend cap and permissions in CI without Docker | One connection, so it can't prove behaviour under parallel load | A race condition is suspected |
