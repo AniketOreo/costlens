@@ -21,6 +21,8 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D5 | No routing on "must stay frontier" | It would break the user's own requirement | Shows less saving | Interviews say otherwise |
 | D6 | Batch traffic gets no caching saving | Cache hits in batches aren't guaranteed | Understates some savings | A provider guarantees them |
 | D7 | Ask whether a line already caches or batches | Some providers cache automatically, so the saving may already be in the bill | Two extra inputs | |
+| D39 | Blank percentages count as 0 | People who don't know still get a result, and we claim no saving for it | Understates savings | Many visitors leave them blank |
+| D40 | Nothing is guessed from an unclear number such as "40.000" | It could mean 40 or 40,000, a 1,000-fold error | One more error message | |
 | D8 | Older models can be chosen but never recommended | People still use them, including in the brief's example | More prices to maintain | |
 | D9 | Together AI is the open-weight host | Groq publishes prices for only two text models | No Llama on its serverless list | Groq publishes more |
 | D32 ★ | Quality tiers come from public scores and fixed cutoffs | Anyone can check why a model was placed | The cutoffs are our judgement, and scores are at maximum effort | A per-task benchmark covers all our models |
