@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Amount } from "@/components/bill/amount";
 import { LeverRow } from "@/components/bill/lever-row";
 import { Slider } from "@/components/bill/slider";
+import { RateNote } from "@/components/currency/rate-note";
 import type { WorkloadLine } from "@/lib/contracts";
 import { calculateReport } from "@/lib/engine/calculate";
 import { formatCount } from "@/lib/format";
@@ -42,7 +43,7 @@ export function LiveBill() {
         <label className="font-medium">
           A support chat on
           <select
-            className="select-arrow mt-1.5 block w-full cursor-pointer appearance-none border border-ink bg-white py-2.5 pr-10 pl-3 font-normal"
+            className="select mt-1.5 w-full border border-ink bg-white py-2.5 pr-10 pl-3 font-normal"
             value={line.modelId}
             onChange={(event) => set({ modelId: event.target.value })}
           >
@@ -69,7 +70,7 @@ export function LiveBill() {
       </div>
 
       {/* Both totals sit next to the controls, so a change is seen without scrolling. */}
-      <dl className="grid grid-cols-2 gap-x-6 border-b-2 border-ink py-4">
+      <dl className="flex flex-wrap gap-x-6 gap-y-4 border-b-2 border-ink py-4 *:min-w-fit *:flex-1">
         <div>
           <dt className="font-medium">Monthly bill today</dt>
           <dd className="display mt-2 text-3xl sm:text-4xl">
@@ -125,10 +126,11 @@ export function LiveBill() {
         An example with 3,000 tokens in and 400 out per request, where good enough is fine. It uses each provider’s
         published prices from 20 December 2026.
       </p>
+      <RateNote />
       <button
         type="button"
         onClick={openInCalculator}
-        className="mt-3 cursor-pointer py-2 font-medium underline underline-offset-4 hover:decoration-2"
+        className="mt-5 min-h-12 w-full cursor-pointer border border-ink bg-white px-5 py-2 font-semibold transition-colors hover:bg-ink hover:text-white active:bg-ink-soft sm:w-auto"
       >
         Open these numbers in the calculator
       </button>

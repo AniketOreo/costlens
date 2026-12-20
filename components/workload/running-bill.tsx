@@ -1,7 +1,21 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Amount } from "@/components/bill/amount";
 import { LeverRow } from "@/components/bill/lever-row";
+import { RateNote } from "@/components/currency/rate-note";
 import { LEVERS, type CostReport } from "@/lib/engine/types";
+
+/** The same width as Tailwind's `lg`, where the bill moves beside the form. */
+const WIDE = "(min-width: 64rem)";
+const useIsWide = () =>
+  useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(WIDE);
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => matchMedia(WIDE).matches,
+    () => false,
+  );
 
 /**
  * The bill for every finished workload, updated as the visitor types.
@@ -10,15 +24,15 @@ import { LEVERS, type CostReport } from "@/lib/engine/types";
 export function RunningBill({
   report,
   waiting,
-  onExample,
 }: {
   report: CostReport | null;
   /** Unfinished workloads, and how many answers each still needs. */
   waiting: { position: number; missing: number }[];
-  /** Absent once the visitor has entered something. */
-  onExample?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  // Starts open where there is room for it, until the visitor chooses.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const isWide = useIsWide();
+  const open = chosen ?? isWide;
   const answers = (count: number) => (count === 1 ? "1 more answer" : `${count} more answers`);
 
   if (!report) {
@@ -26,15 +40,6 @@ export function RunningBill({
       <div className="flex flex-wrap items-center justify-between gap-x-6 lg:block">
         <h2 className="text-lg font-semibold">Your bill</h2>
         <p className="lg:mt-2">Needs {answers(Math.min(...waiting.map((line) => line.missing)))}.</p>
-        {onExample && (
-          <button
-            type="button"
-            onClick={onExample}
-            className="cursor-pointer py-2 font-medium underline underline-offset-4 hover:decoration-2 lg:mt-2"
-          >
-            Fill in an example
-          </button>
-        )}
       </div>
     );
   }
@@ -67,13 +72,14 @@ export function RunningBill({
         <button
           type="button"
           aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="min-h-11 shrink-0 cursor-pointer font-medium underline underline-offset-4 lg:hidden"
+          onClick={() => setChosen(!open)}
+          className="min-h-11 shrink-0 cursor-pointer border border-ink bg-white px-4 font-medium transition-colors hover:bg-ink hover:text-white active:bg-ink-soft lg:mt-5 lg:w-full"
         >
           {open ? "Hide" : "Show"} changes
         </button>
       </div>
-      <div className={`max-lg:max-h-[55dvh] max-lg:overflow-y-auto lg:block ${open ? "" : "hidden"}`}>
+      <div hidden={!open}
+        className="transition-opacity duration-200 max-lg:max-h-[55dvh] max-lg:overflow-y-auto starting:opacity-0">
         <ol className="mt-3 border-t-2 border-ink lg:mt-5">
           {steps.map((step) => (
             <LeverRow key={step.lever} {...step} />
@@ -84,6 +90,7 @@ export function RunningBill({
             Workload {position} isn’t included yet. It needs {answers(missing)}.
           </p>
         ))}
+        <RateNote />
       </div>
     </>
   );

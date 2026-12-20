@@ -72,6 +72,12 @@ export function WorkloadForm() {
     update({ lines: left }, headingId(left[Math.max(index - 1, 0)].id));
   }
 
+  function fillExample() {
+    if (!offerLine(EXAMPLE_LINE)) return;
+    setChecked(false);
+    setFoldedIds([]);
+  }
+
   function toggleFold(id: number) {
     setFoldedIds(foldedIds.includes(id) ? foldedIds.filter((folded) => folded !== id) : [...foldedIds, id]);
   }
@@ -101,6 +107,16 @@ export function WorkloadForm() {
     <>
       <div className="lg:grid lg:grid-cols-[1fr_20rem] lg:gap-12">
         <form noValidate onSubmit={submit} className="@container min-w-0">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p>Not sure where to start? Try a support chat on Claude Opus 5.5.</p>
+            <button
+              type="button"
+              onClick={fillExample}
+              className="min-h-11 cursor-pointer border border-ink px-4 font-medium transition-colors hover:bg-ledger active:bg-ledger-line"
+            >
+              Fill in an example
+            </button>
+          </div>
           {draft.lines.map((line, index) => (
             <WorkloadLineFields
               key={line.id}
@@ -154,7 +170,7 @@ export function WorkloadForm() {
           aria-label="Your bill so far"
           className="pinned-bill sticky bottom-0 -mx-5 mt-10 border-t-2 border-ink bg-ledger px-5 py-3 sm:-mx-8 sm:px-8 lg:top-8 lg:bottom-auto lg:mx-0 lg:mt-0 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:px-5 lg:py-5"
         >
-          <RunningBill report={report} waiting={waiting} onExample={isEmpty ? () => offerLine(EXAMPLE_LINE) : undefined} />
+          <RunningBill report={report} waiting={waiting} />
         </aside>
       </div>
       {checked && report && waiting.length === 0 && <ResultsSummary report={report} />}

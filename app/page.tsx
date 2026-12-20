@@ -51,7 +51,7 @@ export default function Home() {
             </li>
           ))}
         </ol>
-        <p className="mt-14 max-w-2xl text-xl leading-relaxed">
+        <p className="mt-14 max-w-2xl text-xl leading-relaxed text-pretty">
           If your setup is already efficient, we’ll tell you so. Prices cover OpenAI, Anthropic, Google,
           Mistral, DeepSeek and open-weight models on Together AI.
         </p>

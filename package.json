@@ -12,7 +12,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check:prices": "node --experimental-strip-types --no-warnings scripts/check-prices.ts"
+    "check:prices": "node --experimental-strip-types --no-warnings scripts/check-prices.ts",
+    "update:rates": "node --experimental-strip-types --no-warnings scripts/update-rates.ts"
   },
   "dependencies": {
     "next": "16.5.3",

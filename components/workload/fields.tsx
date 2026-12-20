@@ -68,14 +68,14 @@ export function NumberField({
         )}
       </div>
       {presets && (
-        <div role="group" aria-label={`Typical sizes for ${field.label.toLowerCase()}`} className="mt-2 flex gap-2">
+        <div role="group" aria-label={`Typical sizes for ${field.label.toLowerCase()}`} className="mt-2 flex">
           {Object.entries(presets).map(([name, amount]) => (
             <button
               key={name}
               type="button"
               aria-pressed={parseAmount(value) === amount}
               onClick={() => onChange(formatCount(amount))}
-              className="min-h-11 flex-1 cursor-pointer border border-ledger-line px-1 text-sm transition-colors hover:border-ink active:bg-marker aria-pressed:border-ink aria-pressed:bg-ledger"
+              className="relative min-h-11 flex-1 cursor-pointer border border-ink-soft px-1 text-sm tabular-nums transition-colors not-first:-ml-px hover:bg-ledger/60 focus-visible:z-10 active:bg-marker aria-pressed:bg-ink aria-pressed:font-medium aria-pressed:text-white"
             >
               {name}
             </button>
@@ -122,7 +122,7 @@ export function SelectField({
       </label>
       <select
         id={field.id}
-        className={`${control} select-arrow appearance-none pr-10`}
+        className={`${control} select pr-10`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={!!field.error}
@@ -160,7 +160,7 @@ export function ChoiceField<Value extends string>({
               // The first one takes the field's id, so an error can move focus here.
               id={index === 0 ? field.id : undefined}
               name={field.id}
-              className="mt-1 size-4 shrink-0"
+              className="tick mt-0.5 rounded-full"
               checked={value === option}
               onChange={() => onChange(option)}
             />
@@ -189,7 +189,7 @@ export function CheckField({
     <label className="flex cursor-pointer gap-3 py-1.5">
       <input
         type="checkbox"
-        className="mt-1 size-4 shrink-0"
+        className="tick mt-0.5"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
       />

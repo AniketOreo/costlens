@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatUsd } from "@/lib/format";
+import { useMoney } from "@/components/currency/currency-store";
 
-/** A dollar amount that counts to its new value, so a change is noticed. Screen readers get only the final value. */
+/** A US dollar amount, shown in the chosen currency, that counts to its new value, so a change is noticed. Screen readers get only the final value. */
 export function Amount({ value }: { value: number }) {
+  const money = useMoney();
   const [shown, setShown] = useState(value);
   const latest = useRef(value);
 
@@ -25,9 +26,9 @@ export function Amount({ value }: { value: number }) {
   return (
     <>
       <span aria-hidden="true" className="tabular-nums">
-        {formatUsd(shown)}
+        {money(shown)}
       </span>
-      <span className="sr-only">{formatUsd(value)}</span>
+      <span className="sr-only">{money(value)}</span>
     </>
   );
 }

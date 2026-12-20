@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { WorkloadLine } from "@/lib/contracts";
+import { useMoney } from "@/components/currency/currency-store";
 import type { LineResult } from "@/lib/engine/types";
-import { formatPrice, formatUsd } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import { MODELS } from "@/lib/pricing/models";
 import { PROVIDER_NAMES } from "@/lib/pricing/sources";
 import type { CatalogModel, Provider } from "@/lib/pricing/types";
@@ -21,8 +22,6 @@ export const headingId = (lineId: number) => `workload-${lineId}`;
 
 const textButton = "cursor-pointer py-2 font-medium underline underline-offset-4 hover:decoration-2";
 
-const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-
 function priceNote(model?: CatalogModel): ReactNode {
   if (!model) return "Not listed? Pick the closest one.";
   return (
@@ -30,8 +29,8 @@ function priceNote(model?: CatalogModel): ReactNode {
       <a className="underline underline-offset-2" href={model.sourceUrl} target="_blank" rel="noreferrer">
         {formatPrice(model.bands[0].input)} input, {formatPrice(model.bands[0].output)} output
       </a>{" "}
-      per 1M tokens.
-      {model.retiresOn && ` Shuts down on ${longDate.format(new Date(model.retiresOn))}.`}
+      per 1M tokens, in US dollars.
+      {model.retiresOn && ` Shuts down on ${formatDate(model.retiresOn)}.`}
     </>
   );
 }
@@ -67,6 +66,7 @@ export function WorkloadLineFields({
   /** Absent when this is the only workload. */
   onRemove?: () => void;
 }) {
+  const money = useMoney();
   const model = MODELS.find((candidate) => candidate.id === line.modelId);
   const field = (name: keyof WorkloadLine) => ({ id: fieldId(line.id, name), error: errors[name] });
   const askCaching = asksAboutCaching(model) && parseShare(line.repeatedPrefixShare) > 0;
@@ -97,7 +97,7 @@ export function WorkloadLineFields({
       {folded && (
         <p className="pb-6">
           {result
-            ? `${formatUsd(result.monthlyCostToday)} a month today, and it could be ${formatUsd(result.monthlyCostAfter)}.`
+            ? `${money(result.monthlyCostToday)} a month today, and it could be ${money(result.monthlyCostAfter)}.`
             : "Some answers are missing."}
         </p>
       )}
@@ -117,7 +117,11 @@ export function WorkloadLineFields({
                 {(Object.keys(PROVIDER_NAMES) as Provider[]).map((provider) => (
                   <optgroup key={provider} label={PROVIDER_NAMES[provider]}>
                     {MODELS.filter((option) => option.provider === provider).map((option) => (
-                      <option key={option.id} value={option.id}>
+                      <option
+                        key={option.id}
+                        value={option.id}
+                        data-note={`${formatPrice(option.bands[0].input)} in, ${formatPrice(option.bands[0].output)} out`}
+                      >
                         {option.name}
                       </option>
                     ))}

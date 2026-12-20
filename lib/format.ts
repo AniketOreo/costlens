@@ -1,6 +1,3 @@
-const whole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const cents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
 const price = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -8,10 +5,12 @@ const price = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 4,
 });
 
-/** Whole dollars, with cents below $10 so that a small bill doesn't read as $0. */
-export const formatUsd = (amount: number) => (amount > 0 && amount < 10 ? cents : whole).format(amount);
-
-/** A price per 1M tokens, which can be a fraction of a cent. */
+/** A price per 1M tokens in US dollars, as the provider publishes it. It can be a fraction of a cent. */
 export const formatPrice = (amount: number) => price.format(amount);
 
 export const formatCount = (count: number) => count.toLocaleString("en-US");
+
+const longDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+
+/** An ISO date such as 2026-12-18, written as 18 December 2026. */
+export const formatDate = (date: string) => longDate.format(new Date(date));

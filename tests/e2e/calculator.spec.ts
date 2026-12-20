@@ -36,7 +36,7 @@ test("a visitor fills in the form and sees what they could save", async ({ page 
 test("the bill updates while the form is filled in", async ({ page }) => {
   await page.goto("/calculator");
   await expect(bill(page)).toContainText("Needs 6 more answers.");
-  await bill(page).getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
   await expect(bill(page)).toContainText("$4,000");
   await expect(bill(page)).toContainText("$448");
   // A pinned bill is in view without scrolling, on a phone as well as a desktop.
@@ -51,6 +51,58 @@ test("the bill updates while the form is filled in", async ({ page }) => {
   await expect(page.getByLabel("Input that repeats every time", { exact: true })).toHaveValue("80");
   await slider.press("ArrowRight");
   await expect(page.getByLabel("Input that repeats every time", { exact: true })).toHaveValue("81");
+});
+
+test("the example and the changes can always be reached", async ({ page }) => {
+  for (const width of [320, 900, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/calculator");
+    const example = page.getByRole("button", { name: "Fill in an example" });
+    await expect(example).toBeInViewport();
+    await example.click();
+    await expect(bill(page)).toContainText("$448");
+    await expect(example).toBeVisible();
+
+    // The list starts open beside the form, and closed where it would cover the fields.
+    const toggle = bill(page).getByRole("button", { name: /(Show|Hide) changes/ });
+    await expect(toggle).toHaveText(width < 1024 ? "Show changes" : "Hide changes");
+    await expect(toggle).toBeInViewport();
+    const lever = bill(page).getByText("Batch the work that can wait");
+    await expect(lever).toBeVisible({ visible: width >= 1024 });
+    await toggle.click();
+    await expect(lever).toBeVisible({ visible: width < 1024 });
+  }
+});
+
+test("an example never replaces entries without asking", async ({ page }) => {
+  await page.goto("/calculator");
+  const requests = page.getByRole("textbox", { name: "Requests a month" });
+  await requests.fill("77");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await expect(requests).toHaveValue("77");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await expect(requests).toHaveValue("200,000");
+});
+
+test("amounts can be shown in another currency, and the choice is kept", async ({ page }) => {
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await page.getByLabel("Currency").selectOption("INR");
+  // Exact amounts change with the rates, so only the form is checked: ₹3,69,256.
+  await expect(bill(page)).toContainText(/Today.*₹\d,\d{2},\d{3}/);
+  await submit(page);
+  const results = page.getByRole("region", { name: /You could save ₹/ });
+  await expect(results.getByRole("link", { name: "European Central Bank rate" })).toBeVisible();
+  // Published prices stay in the provider's own currency.
+  await expect(page.getByText("$4.00 input, $20.00 output")).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.getByRole("link", { name: "CostLens" }).click();
+  await expect(page.getByRole("region", { name: "Try an example bill" })).toContainText("₹");
+  await page.reload();
+  await expect(page.getByLabel("Currency")).toHaveValue("INR");
 });
 
 test("a reload keeps every entry, even unfinished ones", async ({ page }) => {

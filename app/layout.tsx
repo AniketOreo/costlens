@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
+import { CurrencyPicker } from "@/components/currency/currency-picker";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
@@ -25,13 +26,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <header className="bg-ledger">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-            <Link href="/" className="text-xl font-bold [font-stretch:118%]">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
+            <Link href="/" className="text-lg font-bold min-[22.5rem]:text-xl [font-stretch:118%]">
               CostLens
             </Link>
-            <Link href="/calculator" className="py-2 font-medium underline underline-offset-4">
-              Calculator
-            </Link>
+            <div className="flex items-center gap-3 sm:gap-6">
+              <Link href="/calculator" className="py-2 font-medium underline underline-offset-4">
+                Calculator
+              </Link>
+              <CurrencyPicker />
+            </div>
           </div>
         </header>
         <main id="main" className="flex-1">
