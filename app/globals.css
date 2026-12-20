@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #10312b;
+  --color-ink-soft: #47615a;
+  --color-ledger: #d9eadb;
+  --color-ledger-line: #b3d0b8;
+  --color-marker: #ffe14a;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #fff;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.display {
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/* The bill shrinks once on load, so the eye follows the saving. */
+@media (prefers-reduced-motion: no-preference) {
+  .bar-saved {
+    animation: mark 500ms ease-out both;
+    transform-origin: left;
+  }
+  @keyframes mark {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
