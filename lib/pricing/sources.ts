@@ -2,7 +2,7 @@ import { TaskType } from "@/lib/contracts";
 import { PLACEMENTS } from "./tiers";
 import type { CatalogModel, PriceBand, Provider } from "./types";
 
-const PROVIDER_NAMES: Record<Provider, string> = {
+export const PROVIDER_NAMES: Record<Provider, string> = {
   openai: "OpenAI",
   anthropic: "Anthropic",
   google: "Google Gemini",

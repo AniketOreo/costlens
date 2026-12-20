@@ -1,8 +1,7 @@
 import { calculateReport } from "@/lib/engine/calculate";
 import type { Lever } from "@/lib/engine/types";
+import { formatUsd } from "@/lib/format";
 import { CATALOG } from "@/lib/pricing/catalog";
-
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 const LABELS: Record<Lever, string> = {
   downgrade: "Switch to a model that still fits the task",
@@ -41,7 +40,7 @@ export function ExampleBill() {
     <figure>
       <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <span className="font-medium">Monthly bill today</span>
-        <span className="display text-3xl tabular-nums sm:text-4xl">{usd.format(TODAY)}</span>
+        <span className="display text-3xl tabular-nums sm:text-4xl">{formatUsd(TODAY)}</span>
       </div>
       <ol>
         {EXAMPLE.steps.map((step, index) => (
@@ -49,7 +48,7 @@ export function ExampleBill() {
             <div className="flex items-baseline justify-between gap-4">
               <span>{LABELS[step.lever]}</span>
               <span className="shrink-0 font-semibold tabular-nums">
-                −{usd.format(step.saving)}
+                −{formatUsd(step.saving)}
               </span>
             </div>
             <div aria-hidden="true" className="mt-2 flex h-4">
@@ -65,7 +64,7 @@ export function ExampleBill() {
       <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-3">
         <span className="font-medium">What it could be</span>
         <span className="display bg-marker px-2 text-3xl tabular-nums sm:text-4xl">
-          {usd.format(EXAMPLE.monthlyCostAfter)}
+          {formatUsd(EXAMPLE.monthlyCostAfter)}
         </span>
       </div>
       <figcaption className="mt-4 max-w-prose text-sm text-ink-soft">

@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
+import { WorkloadForm } from "@/components/workload/workload-form";
 
 export const metadata: Metadata = { title: "Calculator" };
 
 export default function CalculatorPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
-      <h1 className="display text-4xl sm:text-5xl">Work out your savings</h1>
-      <p className="mt-4 max-w-prose text-lg text-ink-soft">
-        The calculator is still being built. The workload form goes here next.
-      </p>
-    </div>
+    <>
+      <div className="bg-ledger">
+        <div className="mx-auto max-w-6xl px-5 pt-8 pb-12 sm:px-8 lg:pt-12">
+          <h1 className="display text-4xl sm:text-5xl">Work out your savings</h1>
+          <p className="mt-4 max-w-xl text-lg leading-relaxed">
+            Add a workload for each job you run on an LLM, such as a support chat or a nightly summary. Your
+            entries are saved in this browser only.
+          </p>
+        </div>
+      </div>
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <WorkloadForm />
+      </div>
+    </>
   );
 }
