@@ -10,7 +10,6 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 |---|---|---|---|
 | O1 | Product name | Rename. `costlens` is already an npm package for LLM cost tracking | Dec 20, before the domain |
 | O2 | Domain | A free Student Pack one, if eligible | Dec 20 |
-| O3 | Share of "easy" requests per task | Find a published source, or label it as our judgement | Dec 21 |
 
 ## Product and cost engine
 
@@ -25,6 +24,11 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D7 | Ask whether a line already caches or batches | Some providers cache automatically, so the saving may already be in the bill | Two extra inputs | |
 | D8 | Older models can be chosen but never recommended | People still use them, including in the brief's example | More prices to maintain | |
 | D9 | Together AI is the open-weight host | Groq publishes prices for only two text models | No Llama on its serverless list | Groq publishes more |
+| D32 ★ | Quality tiers come from public scores and fixed cutoffs | Anyone can check why a model was placed | The cutoffs are our judgement, and scores are at maximum effort | A per-task benchmark covers all our models |
+| D33 | 30% of requests count as easy, 15% for code and agents | Below the weakest result in the RouteLLM study | The study is from 2024 | Newer research, or real usage data |
+| D34 | DeepSeek is priced at peak when recommended, off-peak when already used | Understates savings, never overstates them | Not exact for anyone | Visitors can say when their traffic runs |
+| D35 | Automatic caching counts as already in use | Otherwise we'd sell people a discount they already get | Understates savings if their prompts are badly ordered | |
+| D36 | Models with a shutdown date are never recommended | Nobody should migrate twice | | |
 
 ## Architecture
 
@@ -34,6 +38,7 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D11 ★ | The engine runs in the browser *and* on the server | Instant results, and nobody can fake a report | Engine code ships to the browser | |
 | D12 | Reports are permanent snapshots stored as JSON | Shared links must not change | Harder to query single lines | Reporting needs it |
 | D13 | Prices live in code, not the database | Every change is reviewed, tested and sourced | A price change needs a deploy | Prices change weekly |
+| D37 | Community price lists only check ours, never feed it | They disagree with official pages at times | Updates stay manual | Prices change weekly |
 | D14 ★ | Postgres handles rate limits and the spend cap, not Redis | One less service, and the cap needs atomic updates | One write per request | About 10,000 reports a day |
 | D15 | Emails go through a database outbox | A Resend outage can't lose a lead | On the free plan, retries run only daily | Vercel Pro |
 | D16 | The browser never contacts Supabase | No public database surface to secure | Every read passes through our server | |

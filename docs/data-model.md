@@ -105,28 +105,6 @@ This is the source for the "Is my data stored?" FAQ answer.
 
 ## Core types (in code)
 
-```ts
-type PriceBand = {
-  maxPromptTokens: number | null;        // null = no upper limit
-  input: number; output: number;         // USD per 1M tokens
-  cacheRead: number | null; cacheWrite: number | null;
-  batchInput: number | null; batchOutput: number | null;
-};
-
-type CatalogModel = {
-  id: string; provider: Provider; name: string;
-  size: 'flagship' | 'mid' | 'small';
-  recommendable: boolean;                // false for older models users may still be on
-  bands: PriceBand[];
-  cache: { minTokens: number; ttlMinutes: number; automatic: boolean } | null;
-  sourceUrl: string; checkedOn: string;
-};
-
-type TierPlacement = {
-  modelId: string; task: TaskType;
-  tier: 1 | 2 | 3;                       // 1 = frontier
-  evidenceUrl: string; judgement: string | null;
-};
-```
+Prices and tiers are typed in [lib/pricing/types.ts](../lib/pricing/types.ts), and reports in [lib/engine/types.ts](../lib/engine/types.ts).
 
 `null` means the provider doesn't publish that price, so the lever is unavailable for that model. It is never treated as zero.

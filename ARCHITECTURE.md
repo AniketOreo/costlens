@@ -1,6 +1,6 @@
 # Architecture
 
-Design as of 2026-12-20. Only the setup, landing page, schemas and database migration exist so far. Update it when the code differs. "CostLens" is a working name.
+Design as of 2026-12-20. The landing page, price catalog, cost engine, schemas and database migration exist so far. Update it when the code differs. "CostLens" is a working name.
 
 More detail: [data model](docs/data-model.md) · [API](docs/api.md) · [testing, CI and deployment](docs/delivery.md) · [decisions](decisions.md)
 
@@ -94,8 +94,12 @@ Real saving: **$3,115.09**. Working out the four levers separately and adding th
 
 - **Cache hits depend on traffic.** With requests arriving at random, hit rate = `1 − e^(−requests per cache lifetime)`. For a 5-minute cache that is 99% at 40,000 requests a month but 11% at 1,000, where write fees make caching a loss. The engine then skips it. Assumes one shared prefix.
 - **Batch traffic gets no caching saving.** Cache hits inside a batch aren't guaranteed, so this understates savings.
-- **Routing applies only to "good enough is fine".** "Must stay frontier" forbids it, and "cheapest that works" is already on the smallest suitable model. The easy share per task needs a cited source in `MODEL_TIERS.md`.
-- **DeepSeek** uses a blended price: peak hours are 35 of 168 hours a week (20.8%).
+- **Routing applies only to "good enough is fine".** "Must stay frontier" forbids it, and "cheapest that works" is already on the smallest suitable model. The easy share is 30%, or 15% for code and agents. The source is in [MODEL_TIERS.md](MODEL_TIERS.md).
+- **DeepSeek** costs twice as much at peak hours. It is priced at peak when recommended and off-peak when it is the visitor's current model, so savings are understated.
+- **Automatic caching is already in today's bill.** OpenAI, Gemini, DeepSeek and Together cache without being asked, so visitors on them aren't offered it as a saving.
+- **Short prompts can't be cached.** The repeated part must reach the provider's minimum: 512 tokens for Claude 5.5, 1,024 for OpenAI and 4,096 for Gemini.
+- **Long prompts cost more** on OpenAI (over 272,000 tokens) and Haiku 5.5 (over 100,000). The average prompt decides the price.
+- **Token counts are assumed to stay the same after a switch.** They may not, and the results page must say so.
 - **Thresholds** ($50 and $1,000) use savings *before* the Meterline discount.
 
 ## Why this stack
@@ -171,7 +175,7 @@ IP addresses are stored only as keyed hashes and deleted within about 3 days. Th
 | Resend | Report email | 100 a day, 3,000 a month | Dec 23 |
 | Uptime monitor | Outage alerts | Optional | Dec 23 |
 
-Call requests are stored as leads, so no booking service is needed. Provider prices are entered by hand from official pages; there is no pricing API.
+Call requests are stored as leads, so no booking service is needed. Provider prices are entered by hand from official pages. `npm run check:prices` compares them with LiteLLM and OpenRouter and reports differences, but never changes them.
 
 ## At 10,000 reports a day
 

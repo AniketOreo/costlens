@@ -11,7 +11,7 @@
 
 ## Day 2 -- 2026-12-20
 **Hours worked:** TODO
-**Shipped today:** Checked the plan against the brief and fixed the gaps, including missing abuse protection. Designed the architecture, database and API. Set up Next.js, CI, the landing page, validation schemas and the first tests. Assumption: the deadline is 24 December, 11:59 PM IST.
+**Shipped today:** Checked the plan against the brief and fixed the gaps, including missing abuse protection. Designed the architecture, database and API. Set up Next.js, CI, the landing page, validation schemas and the first tests. Built the price catalog (34 models, six providers), the quality tiers and the cost engine with its tests. Assumption: the deadline is 24 December, 11:59 PM IST.
 **Learned:** TODO
 **Stuck on:** TODO
-**Tomorrow:** Prices and quality tiers with sources, the cost engine and the workload form.
+**Tomorrow:** The workload form and the results page.

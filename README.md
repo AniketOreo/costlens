@@ -2,7 +2,7 @@
 
 A free web app that shows engineers and founders how much they could save on their LLM API bill. Describe a workload, and it compares cheaper models, prompt caching, batch pricing and routing, with a source for every price. Built for Meterline, a fictional company, as a hiring assignment.
 
-> **Status, 20 December 2026:** project setup and landing page. The calculator is next.
+> **Status, 20 December 2026:** landing page, price catalog and cost engine. The calculator page is next.
 
 **Live site:** TODO
 **Demo video:** TODO
@@ -28,6 +28,7 @@ Open http://localhost:3000. The app currently runs without any keys.
 | `npm run lint` | Lint, including the architecture boundaries |
 | `npm run typecheck` | Type-check |
 | `npm test` | Unit and database tests |
+| `npm run check:prices` | Compare our prices with two community lists |
 | `npm run test:e2e` | Browser and accessibility tests on a production build |
 
 ## Environment variables
