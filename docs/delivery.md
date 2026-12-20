@@ -63,7 +63,7 @@ The build log needs six entries, so Day 1 is Dec 19, when the brief was download
 | Day | Build | Business |
 |---|---|---|
 | **1 · Dec 19** | Read the brief, made the plan (already done) | |
-| **2 · Dec 20** | Pick the name, order the domain. Scaffold, CI green, live URL. Prices and tiers with sources. **First commit** | **Message 10+ people for interviews** |
+| **2 · Dec 20** | Order the domain. Scaffold, CI green, live URL. Prices and tiers with sources. **First commit** | **Message 10+ people for interviews** |
 | **3 · Dec 21** | Finish prices and tiers. Cost engine and its tests. Workload form | Interview 1. Draft `GTM.md` |
 | **4 · Dec 22** | AI intake **with rate limits and spend cap**. Results page and chart. First Lighthouse run | Interview 2. Draft `UNIT_ECONOMICS.md` |
 | **5 · Dec 23** | Saved reports, leads, email, public page, share image. **All six features done tonight** | Interview 3. `LANDING_COPY.md`, `METRICS.md` |

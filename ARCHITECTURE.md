@@ -1,6 +1,6 @@
 # Architecture
 
-Design as of 2026-12-20. The landing page, price catalog, cost engine, schemas and database migration exist so far. Update it when the code differs. "CostLens" is a working name.
+Design as of 2026-12-20. The landing page, price catalog, cost engine, schemas and database migration exist so far. Update it when the code differs.
 
 More detail: [data model](docs/data-model.md) · [API](docs/api.md) · [testing, CI and deployment](docs/delivery.md) · [decisions](decisions.md)
 

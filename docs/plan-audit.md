@@ -11,7 +11,7 @@ Compares `CostLens-Five-Day-Assignment-Plan.pdf` with `Web Dev Assignment 2026 C
 | 1 | **Abuse protection is left out** | MVP feature 5: per-IP rate limits on the lead form and LLM endpoint, maximum input length, hard daily spend cap, documented choices and what happens at the cap. Also a constraint: a visitor must not be able to cost more than $5/day | "Arrange qualified assistance"; the master prompt tells Claude to leave it alone | Built on Dec 22 with the intake endpoint. Designed in [ARCHITECTURE.md](../ARCHITECTURE.md#security) and the [migration](../supabase/migrations/20261220000000_init.sql). Delete that line from the master prompt |
 | 2 | **Calendar fails the git rule** | Commits on 5+ distinct days, 6 build-log entries | Dec 19 to 23, submit on Dec 23 | No project existed on Dec 20, so stopping on Dec 23 gives only 4 commit days. Commit every day from Dec 20 to the Dec 24 deadline, which gives exactly 5 ([schedule](delivery.md#schedule)) |
 | 3 | **Email cannot reach visitors** | A transactional email with the report link | "Resend", with no mention of a domain | Resend's test sender only delivers to your own address. A verified domain is required. Get one today, because DNS can take hours |
-| 4 | **The name is taken** | "Naming it is part of the test" | CostLens | `costlens` is an existing npm package for tracking LLM API costs (last release June 2026). Rename before the domain is bought |
+| 4 | **The name is taken** | "Naming it is part of the test" | CostLens | `costlens` is an existing npm package for tracking LLM API costs (last release June 2026). **Kept anyway:** see D38 in [decisions.md](../decisions.md) |
 
 ## Should fix
 

@@ -8,8 +8,7 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 
 | # | Question | Recommendation | Needed by |
 |---|---|---|---|
-| O1 | Product name | Rename. `costlens` is already an npm package for LLM cost tracking | Dec 20, before the domain |
-| O2 | Domain | A free Student Pack one, if eligible | Dec 20 |
+| O2 | Domain | `costlens.me`, free with the Student Pack if eligible | Dec 20 |
 
 ## Product and cost engine
 
@@ -34,6 +33,7 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 
 | # | Decision | Why | Trade-off | Revisit when |
 |---|---|---|---|---|
+| D38 | Keep the name CostLens | Already used across the app, repository and docs | `costlens` is also an npm package for LLM cost tracking, and the .com, .dev and .app domains are taken | A real launch |
 | D10 | One Next.js app, not separate frontend and backend | One deployment and shared types | Boundaries need lint rules | A second client needs the API |
 | D11 ★ | The engine runs in the browser *and* on the server | Instant results, and nobody can fake a report | Engine code ships to the browser | |
 | D12 | Reports are permanent snapshots stored as JSON | Shared links must not change | Harder to query single lines | Reporting needs it |
