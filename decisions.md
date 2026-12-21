@@ -66,6 +66,10 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D21 | If the cap can't be checked, the AI is switched off | Cost safety matters more than convenience | A database outage also disables intake | |
 | D22 | No retries on LLM calls | Bounds cost and waiting; the manual form is the retry | Brief outages are visible | Failures pass 2% |
 | D23 | Unknown values stay empty | Invented numbers would destroy trust | More for the visitor to fill in | |
+| D51 | Structured outputs shape the reply, and our own code reads it with Zod instead of the SDK's `messages.parse()` | `parse()` throws on a bad reply and the token counts go with it, so the real cost of that call couldn't be booked | A few more lines than the SDK helper | |
+| D52 | A call that times out or errors keeps its worst-case booking | It may still be billed, and counting too much is the safe side of D20 | Each failure uses $0.0025 of the day's $4 | Failures pass 2% |
+| D53 | The describe box appears only when `INTAKE_ENABLED` is true at build time | A box that always fails is worse than none, and the key and database arrive after the form | Turning it on or off needs a redeploy | |
+| D54 | After filling the form, one summary names what was estimated and what is still needed for each workload | It needs no change to every field, and the visitor still reviews before anything is calculated | The visitor has to find each named field | Interviewees miss an estimated value |
 
 ## Security, privacy and delivery
 

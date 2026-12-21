@@ -13,5 +13,6 @@ export default defineConfig({
     { name: "desktop", use: devices["Desktop Chrome"] },
     { name: "mobile", use: devices["Pixel 7"] },
   ],
-  webServer: { command: "npm run build && npm start -- -p 3100", url, timeout: 180_000 },
+  // The intake box is shown, but its endpoint is mocked in tests/e2e/intake.spec.ts.
+  webServer: { command: "npm run build && npm start -- -p 3100", url, timeout: 180_000, env: { INTAKE_ENABLED: "true" } },
 });

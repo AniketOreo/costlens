@@ -15,6 +15,7 @@ import {
   type LineDraft,
 } from "@/lib/workload/draft";
 import { EXAMPLE_LINE } from "@/lib/workload/example";
+import { DescribeBox } from "./describe-box";
 import { offerLine, saveDraft, useDraft } from "./draft-store";
 import { RunningBill } from "./running-bill";
 import { fieldId, headingId, WorkloadLineFields } from "./workload-line";
@@ -33,7 +34,8 @@ const FIELD_ORDER: (keyof WorkloadLine)[] = [
 
 const focus = (id: string) => document.getElementById(id)?.focus();
 
-export function WorkloadForm() {
+/** `intake` shows the plain-English box. It is off until the AI has a key and a spending cap. */
+export function WorkloadForm({ intake = false }: { intake?: boolean }) {
   const draft = useDraft();
   const [checked, setChecked] = useState(false);
   const [foldedIds, setFoldedIds] = useState<number[]>([]);
@@ -78,6 +80,17 @@ export function WorkloadForm() {
     setFoldedIds([]);
   }
 
+  /** Returns false if the visitor chose to keep what they had. */
+  function fillFromDescription(next: Draft) {
+    if (!isEmpty && !window.confirm("Replace what you’ve entered with the workloads from your description?")) {
+      return false;
+    }
+    setChecked(false);
+    setFoldedIds([]);
+    update(next);
+    return true;
+  }
+
   function toggleFold(id: number) {
     setFoldedIds(foldedIds.includes(id) ? foldedIds.filter((folded) => folded !== id) : [...foldedIds, id]);
   }
@@ -106,7 +119,7 @@ export function WorkloadForm() {
   return (
     <>
       <div className="lg:grid lg:grid-cols-[1fr_20rem] lg:gap-12">
-        <form noValidate onSubmit={submit} className="@container min-w-0">
+        <div className="min-w-0">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <p>Not sure where to start? Try a support chat on Claude Opus 5.5.</p>
             <button
@@ -117,55 +130,58 @@ export function WorkloadForm() {
               Fill in an example
             </button>
           </div>
-          {draft.lines.map((line, index) => (
-            <WorkloadLineFields
-              key={line.id}
-              line={line}
-              position={index + 1}
-              errors={checked ? lines[index].errors : {}}
-              result={report?.lines[finished.findIndex(({ id }) => id === line.id)]}
-              folded={draft.lines.length > 1 && foldedIds.includes(line.id)}
-              onFold={draft.lines.length > 1 ? () => toggleFold(line.id) : undefined}
-              onChange={(changes) => change(line.id, changes)}
-              onRemove={draft.lines.length > 1 ? () => remove(index) : undefined}
-            />
-          ))}
+          {intake && <DescribeBox onFill={fillFromDescription} />}
+          <form noValidate onSubmit={submit} className="@container">
+            {draft.lines.map((line, index) => (
+              <WorkloadLineFields
+                key={line.id}
+                line={line}
+                position={index + 1}
+                errors={checked ? lines[index].errors : {}}
+                result={report?.lines[finished.findIndex(({ id }) => id === line.id)]}
+                folded={draft.lines.length > 1 && foldedIds.includes(line.id)}
+                onFold={draft.lines.length > 1 ? () => toggleFold(line.id) : undefined}
+                onChange={(changes) => change(line.id, changes)}
+                onRemove={draft.lines.length > 1 ? () => remove(index) : undefined}
+              />
+            ))}
 
-          {draft.lines.length < MAX_WORKLOAD_LINES ? (
-            <button
-              type="button"
-              onClick={add}
-              className="w-full cursor-pointer border border-ink px-6 py-4 font-semibold transition-colors hover:bg-ledger active:bg-ledger-line sm:w-auto"
-            >
-              Add another workload
-            </button>
-          ) : (
-            <p className="text-ink-soft">You’ve reached the limit of {MAX_WORKLOAD_LINES} workloads.</p>
-          )}
-
-          <div className="mt-10 border-t-2 border-ink pt-8">
-            <p role="alert" className="font-medium text-alert not-empty:mb-5">
-              {checked && errorCount > 0 && `Fix ${errorCount === 1 ? "1 field" : `${errorCount} fields`} to see your savings.`}
-            </p>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+            {draft.lines.length < MAX_WORKLOAD_LINES ? (
               <button
-                type="submit"
-                className="w-full cursor-pointer bg-ink px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-ink/90 active:bg-ink-soft sm:w-auto"
+                type="button"
+                onClick={add}
+                className="w-full cursor-pointer border border-ink px-6 py-4 font-semibold transition-colors hover:bg-ledger active:bg-ledger-line sm:w-auto"
               >
-                Work out my savings
+                Add another workload
               </button>
-              {!isEmpty && (
+            ) : (
+              <p className="text-ink-soft">You’ve reached the limit of {MAX_WORKLOAD_LINES} workloads.</p>
+            )}
+
+            <div className="mt-10 border-t-2 border-ink pt-8">
+              <p role="alert" className="font-medium text-alert not-empty:mb-5">
+                {checked && errorCount > 0 && `Fix ${errorCount === 1 ? "1 field" : `${errorCount} fields`} to see your savings.`}
+              </p>
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
                 <button
-                  type="button"
-                  onClick={startOver}
-                  className="cursor-pointer py-2 font-medium underline underline-offset-4 hover:decoration-2"
+                  type="submit"
+                  className="w-full cursor-pointer bg-ink px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-ink/90 active:bg-ink-soft sm:w-auto"
                 >
-                  Start over
+                  Work out my savings
                 </button>
-              )}
+                {!isEmpty && (
+                  <button
+                    type="button"
+                    onClick={startOver}
+                    className="cursor-pointer py-2 font-medium underline underline-offset-4 hover:decoration-2"
+                  >
+                    Start over
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
         <aside
           aria-label="Your bill so far"
           className="pinned-bill sticky bottom-0 -mx-5 mt-10 border-t-2 border-ink bg-ledger px-5 py-3 sm:-mx-8 sm:px-8 lg:top-8 lg:bottom-auto lg:mx-0 lg:mt-0 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:px-5 lg:py-5"

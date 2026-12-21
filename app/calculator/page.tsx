@@ -16,7 +16,7 @@ export default function CalculatorPage() {
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
-        <WorkloadForm />
+        <WorkloadForm intake={process.env.INTAKE_ENABLED === "true"} />
       </div>
     </>
   );
