@@ -13,3 +13,10 @@
 **Learned:** Savings can't simply be added up. Counting each one against the full bill "saved" $5,038 on a $4,000 bill, so each change is now priced on what the last one left.
 **Stuck on:** Two buttons were missing when I opened the calculator in Chrome. They had been hidden at desktop width on purpose, and the tests missed it. Both now show at every size, with a test for it.
 **Tomorrow:** The results page, then the plain-English intake.
+
+## Day 3 -- 2026-12-21
+**Hours worked:** 3
+**Shipped today:** The results page. Headline figures for today's bill, the bill after changes and the yearly saving. Meterline's offer when the saving passes $1,000 a month, and an honest "already efficient" message under $50. A chart of what each change saves. For each workload: the changes, a one-sentence reason and the three best model options with their trade-offs. Words like tokens, batch and caching open a short explanation. The results animate in, with a reduced-motion version.
+**Learned:** The model with the cheapest list price isn't always the cheapest bill. Once caching and batch discounts are counted, a dearer model can win, so the options are ranked by the final bill.
+**Stuck on:** The accessibility test failed on text contrast, but the colours were fine. It was checking the figures while they were still fading in. The tests now wait for the animation to finish.
+**Tomorrow:** Saving and sharing reports, the email and call forms, and the plain-English intake.
