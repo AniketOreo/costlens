@@ -2,7 +2,7 @@
 
 A free web app that shows engineers and founders how much they could save on their LLM API bill. Describe a workload, and it compares cheaper models, prompt caching, batch pricing and routing, with a source for every price. Built for Meterline, a fictional company, as a hiring assignment.
 
-> **Status, 20 December 2026:** landing page, price catalog, cost engine and workload form. The results page is next.
+> **Status, 21 December 2026:** landing page, price catalog, cost engine, workload form and results page. Saving reports, sharing and the plain-English intake are next.
 
 **Live site:** TODO
 **Demo video:** TODO
