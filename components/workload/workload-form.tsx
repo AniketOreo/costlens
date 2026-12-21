@@ -2,7 +2,7 @@
 
 import { useState, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
-import { RESULTS_HEADING_ID, ResultsSummary } from "@/components/results/summary";
+import { Results, RESULTS_HEADING_ID } from "@/components/results/results";
 import { MAX_WORKLOAD_LINES, type WorkloadLine } from "@/lib/contracts";
 import { calculateReport } from "@/lib/engine/calculate";
 import { CATALOG } from "@/lib/pricing/catalog";
@@ -173,7 +173,7 @@ export function WorkloadForm() {
           <RunningBill report={report} waiting={waiting} />
         </aside>
       </div>
-      {checked && report && waiting.length === 0 && <ResultsSummary report={report} />}
+      {checked && report && waiting.length === 0 && <Results report={report} catalog={CATALOG} />}
     </>
   );
 }

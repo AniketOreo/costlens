@@ -2,7 +2,7 @@ import type { Quality, Workload, WorkloadLine } from "@/lib/contracts";
 import { EASY_SHARE } from "@/lib/pricing/tiers";
 import type { Catalog, CatalogModel, Tier } from "@/lib/pricing/types";
 import { modelCost, type Techniques } from "./cost";
-import { LEVERS, type CostReport, type LineResult, type Verdict } from "./types";
+import { LEVERS, type CostReport, type Lever, type LineResult, type ModelOption, type Verdict } from "./types";
 
 const LOWEST_TIER: Record<Quality, Tier> = { frontier: 1, good_enough: 2, cheapest: 3 };
 const EASY_TIER: Tier = 3;
@@ -18,6 +18,8 @@ export class UnknownModelError extends Error {
   }
 }
 
+const OPTIONS_SHOWN = 3;
+
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 function suitableModels({ models, placements }: Catalog, line: WorkloadLine, lowestTier: Tier): CatalogModel[] {
@@ -28,6 +30,11 @@ function suitableModels({ models, placements }: Catalog, line: WorkloadLine, low
     (model) =>
       ids.has(model.id) && model.recommendable && !model.retiresOn && line.avgInputTokens <= model.maxInputTokens,
   );
+}
+
+/** The tier a model has for a task, or null if it has none. */
+export function tierFor({ placements }: Catalog, modelId: string, task: WorkloadLine["taskType"]): Tier | null {
+  return placements.find((p) => p.modelId === modelId && p.task === task)?.tier ?? null;
 }
 
 function calculateLine(line: WorkloadLine, catalog: Catalog): LineResult {
@@ -46,7 +53,9 @@ function calculateLine(line: WorkloadLine, catalog: Catalog): LineResult {
   const easyModels = line.quality === "good_enough" ? suitableModels(catalog, line, EASY_TIER) : [];
   const easyShare = EASY_SHARE[line.taskType];
 
-  let best: { main: CatalogModel; easy: CatalogModel | null; costs: number[] } | undefined;
+  type Candidate = { main: CatalogModel; easy: CatalogModel | null; costs: number[] };
+  // The cheapest way to use each main model, in the order the models were tried.
+  const bestPerMain = new Map<CatalogModel, Candidate>();
   for (const main of mainModels) {
     const afterDowngrade = modelCost(main, line, line.requestsPerMonth, today);
     for (const easy of [null, ...easyModels]) {
@@ -59,11 +68,19 @@ function calculateLine(line: WorkloadLine, catalog: Catalog): LineResult {
 
       const costs = [afterDowngrade, cost(today), cost(withBatch), cost(withBoth)];
       if (costs[1] > afterDowngrade) continue;
-      // The current model with no split comes first, so a tie means no change.
-      if (!best || costs[3] < best.costs[3]) best = { main, easy, costs };
+      const known = bestPerMain.get(main);
+      if (!known || costs[3] < known.costs[3]) bestPerMain.set(main, { main, easy, costs });
     }
   }
-  const { main, easy, costs } = best!;
+  // A stable sort, and the current model is tried first, so a tie means no change.
+  const ranked = [...bestPerMain.values()].sort((a, b) => a.costs[3] - b.costs[3]);
+  const { main, easy, costs } = ranked[0];
+  const options: ModelOption[] = ranked.slice(0, OPTIONS_SHOWN).map((option) => ({
+    modelId: option.main.id,
+    easyModelId: option.easy?.id ?? null,
+    monthlyCostAfter: option.costs[3],
+    tier: tierFor(catalog, option.main.id, line.taskType),
+  }));
 
   return {
     line,
@@ -76,12 +93,22 @@ function calculateLine(line: WorkloadLine, catalog: Catalog): LineResult {
       saving: (i === 0 ? costToday : costs[i - 1]) - costs[i],
     })),
     recommendation: { modelId: main.id, easyModelId: easy?.id ?? null, easyShare: easy ? easyShare : 0 },
+    options,
   };
 }
 
 function verdictFor(saving: number): Verdict {
   if (saving < EFFICIENT_BELOW_USD) return "already_efficient";
   return saving > CONSULTATION_ABOVE_USD ? "consultation" : "savings";
+}
+
+/** What each lever saves across all lines, in the order they are applied. */
+export function leverTotals(report: CostReport): { lever: Lever; saving: number; monthlyCostAfter: number }[] {
+  return LEVERS.map((lever, index) => ({
+    lever,
+    saving: sum(report.lines.map((line) => line.steps[index].saving)),
+    monthlyCostAfter: sum(report.lines.map((line) => line.steps[index].monthlyCostAfter)),
+  }));
 }
 
 /** Pure: the same workload and catalog always give the same report. Throws `UnknownModelError`. */

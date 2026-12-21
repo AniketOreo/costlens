@@ -2,6 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /** The hand-checked example from ARCHITECTURE.md. */
+/** Runs axe once entrances have finished, so text is checked at its final colour, not mid-fade. */
+async function accessibilityCheck(page: Page) {
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+  return new AxeBuilder({ page }).analyze();
+}
+
 async function fillFirstWorkload(page: Page) {
   const line = page.getByRole("region", { name: "Workload 1" });
   await line.getByLabel("Model you use today").selectOption({ label: "Claude Opus 5.5" });
@@ -24,13 +30,74 @@ test("a visitor fills in the form and sees what they could save", async ({ page 
   await submit(page);
   await expect(result(page)).toBeFocused();
   await expect(page.getByRole("region", { name: /You could save/ })).toContainText("$4,000");
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await accessibilityCheck(page)).violations).toEqual([]);
 
   // The result follows later edits, so it never sits under different numbers.
   await page.getByLabel("Requests a month", { exact: true }).fill("400,000");
   await expect(page.getByRole("region", { name: /You could save/ })).toContainText("$8,000");
   await page.getByLabel("Requests a month", { exact: true }).fill("");
   await expect(result(page)).toBeHidden();
+});
+
+test("the results explain each change and compare the best options", async ({ page }) => {
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await submit(page);
+  const results = page.getByRole("region", { name: /You could save/ });
+  await expect(results).toContainText("$42,620");
+
+  // Over $1,000 a month, Meterline is offered, with its discount kept apart from the saving.
+  await expect(results.getByRole("heading", { name: "Meterline can make these changes" })).toBeVisible();
+  await expect(results.getByRole("region", { name: "Where the saving comes from" })).toContainText("84% of the saving");
+
+  const line = results.getByRole("region", { name: "Workload 1: Chat on Claude Opus 5.5" });
+  await expect(line).toContainText("GPT-6.1 Terra is rated strong for chat");
+  const options = line.getByRole("table", { name: "Best options for workload 1" });
+  await expect(options.getByRole("row")).toHaveCount(4);
+  await expect(options.getByRole("row").nth(1)).toContainText("GPT-6.1 Terra");
+  await expect(options.getByRole("row").nth(1)).toContainText("Lowest bill that meets your quality bar.");
+
+  // Words a founder may not know open a short explanation, and Escape closes it.
+  await line.getByRole("button", { name: "rated strong" }).click();
+  const note = page.getByRole("note").filter({ hasText: "Quality tier" });
+  await expect(note).toBeVisible();
+  await expect(note).toContainText("1 is frontier, 2 is strong");
+  await page.keyboard.press("Escape");
+  await expect(note).toBeHidden();
+  expect((await accessibilityCheck(page)).violations).toEqual([]);
+});
+
+test("with reduced motion the results appear at once, with their final figures", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await submit(page);
+  const results = page.getByRole("region", { name: /You could save/ });
+  await expect(results.getByText("$42,620", { exact: true }).first()).toBeVisible();
+  const moving = await results.evaluate((element) =>
+    element.getAnimations({ subtree: true }).filter((animation) => {
+      const frames = (animation.effect as KeyframeEffect).getKeyframes();
+      return frames.some((frame) => "translate" in frame || "transform" in frame || "clipPath" in frame);
+    }).length,
+  );
+  expect(moving).toBe(0);
+});
+
+test("an efficient setup is told so, with no invented savings", async ({ page }) => {
+  await page.goto("/calculator");
+  await fillFirstWorkload(page);
+  const line = page.getByRole("region", { name: "Workload 1" });
+  await line.getByLabel("Model you use today").selectOption({ label: "Mistral 5 Nano" });
+  await line.getByRole("radio", { name: "Cheapest that works" }).check();
+  await line.getByLabel("Input that repeats every time", { exact: true }).fill("0");
+  await line.getByLabel("Requests that can wait up to 24 hours", { exact: true }).fill("0");
+  await submit(page);
+
+  const results = page.getByRole("region", { name: "Your setup is already efficient" });
+  await expect(results).toContainText("None of the changes we checked would make a real difference");
+  await expect(results).toContainText("Keep what you have.");
+  await expect(results.getByRole("region", { name: "Where the saving comes from" })).toHaveCount(0);
+  await expect(results.getByText(/Meterline/)).toHaveCount(0);
 });
 
 test("the bill updates while the form is filled in", async ({ page }) => {
@@ -97,7 +164,7 @@ test("amounts can be shown in another currency, and the choice is kept", async (
   await expect(results.getByRole("link", { name: "European Central Bank rate" })).toBeVisible();
   // Published prices stay in the provider's own currency.
   await expect(page.getByText("$4.00 input, $20.00 output")).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await accessibilityCheck(page)).violations).toEqual([]);
 
   await page.getByRole("link", { name: "CostLens" }).click();
   await expect(page.getByRole("region", { name: "Try an example bill" })).toContainText("₹");
@@ -126,7 +193,7 @@ test("missing fields are explained, and the first one gets focus", async ({ page
   const model = page.getByLabel("Model you use today");
   await expect(model).toBeFocused();
   await expect(model).toHaveAccessibleDescription(/Choose the model you use today/);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await accessibilityCheck(page)).violations).toEqual([]);
 
   await model.selectOption({ label: "Claude Opus 5.5" });
   await expect(page.getByText("Fix 5 fields to see your savings.")).toBeVisible();

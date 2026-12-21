@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WorkloadLine } from "@/lib/contracts";
-import { calculateReport, UnknownModelError } from "@/lib/engine/calculate";
+import { calculateReport, leverTotals, UnknownModelError } from "@/lib/engine/calculate";
 import { cacheHitRate } from "@/lib/engine/cost";
 import type { Lever } from "@/lib/engine/types";
 import { CATALOG } from "@/lib/pricing/catalog";
@@ -106,6 +106,38 @@ describe("cost engine", () => {
   });
 });
 
+describe("model options", () => {
+  it("lists up to three different models, cheapest first, led by the recommendation", () => {
+    for (const quality of ["frontier", "good_enough", "cheapest"] as const) {
+      for (const modelId of ["claude-opus-5-5", "gpt-4o", "mistral-5-nano"]) {
+        const [line] = run({ modelId, quality }).lines;
+        const ids = line.options.map((option) => option.modelId);
+        expect(ids.length).toBeGreaterThan(0);
+        expect(ids.length).toBeLessThanOrEqual(3);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(ids[0]).toBe(line.recommendation.modelId);
+        expect(line.options[0].easyModelId).toBe(line.recommendation.easyModelId);
+        expect(line.options[0].monthlyCostAfter).toBeCloseTo(line.monthlyCostAfter, 9);
+        const costs = line.options.map((option) => option.monthlyCostAfter);
+        expect(costs).toEqual([...costs].sort((a, b) => a - b));
+      }
+    }
+  });
+
+  it("only offers models that meet the quality asked for", () => {
+    const [line] = run({ quality: "frontier" }).lines;
+    expect(line.options.map((option) => option.tier)).toEqual(line.options.map(() => 1));
+  });
+
+  it("includes the current model when it is among the cheapest", () => {
+    const [line] = run({}, CLAUDE).lines;
+    expect(line.options.map((option) => option.modelId)).toEqual([
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+    ]);
+  });
+});
+
 describe("caching", () => {
   const sonnet = only("claude-sonnet-5-5");
   const line = { modelId: "claude-sonnet-5-5", delayTolerantShare: 0 } as const;
@@ -175,6 +207,14 @@ describe("report totals", () => {
     expect(report.monthlyCostToday).toBeCloseTo(total("monthlyCostToday"), 6);
     expect(report.saving).toBeCloseTo(total("saving"), 6);
     expect(report.annualSaving).toBeCloseTo(report.saving * 12, 6);
+  });
+
+  it("splits the saving by lever, and the parts add up to the whole", () => {
+    const report = calculateReport({ lines: [example, { ...example, modelId: "gpt-5.5" }] }, CATALOG);
+    const totals = leverTotals(report);
+    expect(totals.map((total) => total.lever)).toEqual(["downgrade", "routing", "batch", "caching"]);
+    expect(totals.reduce((sum, total) => sum + total.saving, 0)).toBeCloseTo(report.saving, 6);
+    expect(totals[3].monthlyCostAfter).toBeCloseTo(report.monthlyCostAfter, 6);
   });
 
   it("keeps Meterline's discount out of the saving and the verdict", () => {

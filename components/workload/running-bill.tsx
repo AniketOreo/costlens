@@ -2,7 +2,8 @@ import { useState, useSyncExternalStore } from "react";
 import { Amount } from "@/components/bill/amount";
 import { LeverRow } from "@/components/bill/lever-row";
 import { RateNote } from "@/components/currency/rate-note";
-import { LEVERS, type CostReport } from "@/lib/engine/types";
+import { leverTotals } from "@/lib/engine/calculate";
+import type { CostReport } from "@/lib/engine/types";
 
 /** The same width as Tailwind's `lg`, where the bill moves beside the form. */
 const WIDE = "(min-width: 64rem)";
@@ -44,11 +45,11 @@ export function RunningBill({
     );
   }
 
-  const steps = LEVERS.map((lever, index) => ({
+  const steps = leverTotals(report).map(({ lever, saving, monthlyCostAfter }) => ({
     lever,
     today: report.monthlyCostToday,
-    after: report.lines.reduce((total, line) => total + line.steps[index].monthlyCostAfter, 0),
-    saving: report.lines.reduce((total, line) => total + line.steps[index].saving, 0),
+    after: monthlyCostAfter,
+    saving,
   }));
 
   return (

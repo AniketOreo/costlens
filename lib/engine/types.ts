@@ -1,4 +1,5 @@
 import type { WorkloadLine } from "@/lib/contracts";
+import type { Tier } from "@/lib/pricing/types";
 
 /** Applied in this order. Each is priced on the bill the previous one left. */
 export const LEVERS = ["downgrade", "routing", "batch", "caching"] as const;
@@ -9,6 +10,16 @@ export type LeverStep = {
   lever: Lever;
   monthlyCostAfter: number;
   saving: number;
+};
+
+/** One model the line could run on, priced with every saving it allows. */
+export type ModelOption = {
+  modelId: string;
+  /** The small model that takes the easy requests, if splitting saves money. */
+  easyModelId: string | null;
+  monthlyCostAfter: number;
+  /** For this line's task. Null for a model we don't rate. */
+  tier: Tier | null;
 };
 
 export type LineResult = {
@@ -24,6 +35,8 @@ export type LineResult = {
     easyModelId: string | null;
     easyShare: number;
   };
+  /** Up to three different main models, lowest final bill first. The first is the recommendation. */
+  options: ModelOption[];
 };
 
 /**
