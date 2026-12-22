@@ -118,7 +118,7 @@ Deliberately absent: Redis, a queue, an ORM and a chart library.
 |---|---|
 | Input | 2,000 characters, rejected before any spend |
 | Output | `max_output_tokens` 2,000 (thinking included), thinking level `low`, at most 6 lines per description so the reply isn't cut off |
-| Time | 8 seconds in all. Up to two retries inside that, only when Google says it is busy (503) |
+| Time | 20 seconds in all. Up to two retries inside that, only when Google says it is busy (503) |
 | Per visitor | 5 calls per 10 minutes, 20 per day |
 | **Daily cap** | **$4.00**, leaving $1 of margin under the $5 limit |
 | Outer limit | A Google project with no billing account, so it can't be charged. Google refuses calls past its free limit |

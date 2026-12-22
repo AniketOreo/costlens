@@ -40,7 +40,7 @@ The schema is used twice. Gemini receives it as a JSON Schema that shapes the re
 
 ## Prompt
 
-Built in [lib/intake/prompt.ts](lib/intake/prompt.ts) and sent to `gemini-3.5-flash-lite` with low thinking, at most 2,000 output tokens, an 8-second limit and storage turned off.
+Built in [lib/intake/prompt.ts](lib/intake/prompt.ts) and sent to `gemini-3.5-flash-lite` with low thinking, at most 2,000 output tokens, a 20-second limit and storage turned off.
 
 ### System prompt
 

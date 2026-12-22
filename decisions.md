@@ -70,7 +70,7 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D19 ★ | Claude Haiku 5.5 does the intake | Extraction is a small-model job, at about $0.0006 a call | May miss subtle wording that a larger model catches | Replaced by D61 on Dec 22 |
 | D20 ★ | Reserve the worst-case cost before each call, capped at $4 a day | A cap checked afterwards can be overrun by simultaneous calls | A crash wastes a little of the day's budget | |
 | D21 | If the cap can't be checked, the AI is switched off | Cost safety matters more than convenience | A database outage also disables intake | |
-| D22 | LLM calls are retried only when Google answers 503 (busy), at most twice and inside the same 8 seconds | The free tier is often busy for a moment: 3 of our first 17 real calls failed, then 12 of 12 worked with two retries. The manual form is still the fallback | A busy moment can add about 2 seconds | Failures pass 2% |
+| D22 | LLM calls are retried only when Google answers 503 (busy), at most twice and inside the same time limit | The free tier is often busy for a moment: 3 of our first 17 real calls failed, then 12 of 12 worked with two retries. The manual form is still the fallback | A busy moment can add about 2 seconds | Failures pass 2% |
 | D23 | Unknown values stay empty | Invented numbers would destroy trust | More for the visitor to fill in | |
 | D51 | Structured outputs shape the reply, and our own code checks it again with Zod | A shaped reply can still be cut off. Reading it ourselves keeps the token counts of a bad reply, so its cost is still booked | A few more lines than an SDK helper | |
 | D52 | A call that times out or errors keeps its worst-case booking | It may still be billed, and counting too much is the safe side of D20 | Each failure uses $0.009 of the day's $4 | Failures pass 2% |
@@ -79,6 +79,7 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D61 ★ | Gemini 3.5 Flash-Lite on Google's free tier does the intake, instead of Claude Haiku | It costs nothing to run. It is still a small model doing a small-model job | Google may use the text and its reviewers may read it, so the page says so beside the box. Free limits are lower | Real customers use it, or the free limit runs out |
 | D62 | The intake is switched off for visitors in the EEA, Switzerland and the UK | Google's terms allow only the paid tier there | They fill in the form by hand | We move to a paid tier |
 | D63 | Free calls are still counted at Google's paid prices | The daily cap keeps limiting use, and it already holds if billing is turned on | The recorded cost isn't money we spent | |
+| D64 | The intake waits up to 20 seconds, not 8 | On the evening of Dec 22, 3 of 10 test calls to Google's free tier took 8 to 11 seconds, and a live visitor's try timed out | A visitor may wait longer before being sent to the form | We move to a paid tier, or most calls finish in 3 seconds |
 
 ## Security, privacy and delivery
 

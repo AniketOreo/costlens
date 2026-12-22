@@ -16,7 +16,7 @@ const OUTPUT_USD = 2.5 / 1e6;
 /** Thinking counts towards this. Leaves room for six full lines. */
 export const MAX_OUTPUT_TOKENS = 2000;
 /** Covers the retries too, so nobody waits longer than this. */
-export const TIMEOUT_MS = 8000;
+export const TIMEOUT_MS = 20_000;
 /** Google's free tier is often busy for a moment, so a busy answer gets two more tries. */
 const RETRY_WAITS_MS = [500, 1500];
 
