@@ -27,12 +27,17 @@ export default function Home() {
               Describe your workload. Get the cheaper models, caching and batch discounts that fit it, with
               the maths and the source behind every price.
             </p>
-            <Link
-              href="/calculator"
-              className="mt-8 inline-block bg-ink px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-ink/90 active:bg-ink-soft"
-            >
-              Work out my savings
-            </Link>
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <Link
+                href="/calculator"
+                className="inline-block bg-ink px-6 py-4 text-lg font-semibold text-white transition-colors hover:bg-ink/90 active:bg-ink-soft"
+              >
+                Work out my savings
+              </Link>
+              <Link href="/report/example" className="py-2 font-medium underline underline-offset-4 hover:decoration-2">
+                See an example report
+              </Link>
+            </div>
             <p className="mt-4 text-ink-soft">Free, with no login. You see the results before we ask for an email.</p>
           </div>
           <LiveBill />

@@ -5,7 +5,7 @@ import { useMoney } from "@/components/currency/currency-store";
 import type { LineResult, ModelOption } from "@/lib/engine/types";
 import { PROVIDER_NAMES } from "@/lib/pricing/sources";
 import type { Catalog } from "@/lib/pricing/types";
-import { changesFor, lineReason, modelById, TIER_NAMES } from "@/lib/results/explain";
+import { changesFor, lineReason, modelById, TIER_NAMES, usageSentence } from "@/lib/results/explain";
 import { TASK_LABELS } from "@/lib/workload/labels";
 import { Glossed, Term } from "./term";
 import { useReveal } from "./use-reveal";
@@ -14,7 +14,18 @@ import { useReveal } from "./use-reveal";
 const SAME = 0.005;
 
 /** One workload: what it costs, what to change, what that saves, and the next best options. */
-export function LineBreakdown({ result, position, catalog }: { result: LineResult; position: number; catalog: Catalog }) {
+export function LineBreakdown({
+  result,
+  position,
+  catalog,
+  showUsage = false,
+}: {
+  result: LineResult;
+  position: number;
+  catalog: Catalog;
+  /** For readers who can't see the form the numbers came from. */
+  showUsage?: boolean;
+}) {
   const money = useMoney();
   const { line } = result;
   const current = modelById(catalog, line.modelId);
@@ -27,6 +38,7 @@ export function LineBreakdown({ result, position, catalog }: { result: LineResul
       <h3 id={headingId} className="text-xl font-semibold">
         Workload {position}: {TASK_LABELS[line.taskType]} on {current.name}
       </h3>
+      {showUsage && <p className="mt-2 max-w-prose">{usageSentence(line)}</p>}
 
       <div className="mt-5 grid gap-px bg-ledger-line sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="bg-white py-3 sm:pr-5">

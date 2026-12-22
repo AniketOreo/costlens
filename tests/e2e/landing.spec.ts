@@ -43,7 +43,7 @@ for (const path of ["/", "/calculator"]) {
 
 test("the health check responds and security headers are set", async ({ request }) => {
   const response = await request.get("/api/health");
-  expect(await response.json()).toEqual({ ok: true });
+  expect(await response.json()).toEqual({ ok: true, database: "off" });
   expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(response.headers()["x-powered-by"]).toBeUndefined();
 });
