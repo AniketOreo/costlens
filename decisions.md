@@ -67,15 +67,18 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 
 | # | Decision | Why | Trade-off | Revisit when |
 |---|---|---|---|---|
-| D19 ★ | Claude Haiku 5.5 does the intake | Extraction is a small-model job, at about $0.0006 a call | May miss subtle wording that a larger model catches | It fails our saved test descriptions |
+| D19 ★ | Claude Haiku 5.5 does the intake | Extraction is a small-model job, at about $0.0006 a call | May miss subtle wording that a larger model catches | Replaced by D61 on Dec 22 |
 | D20 ★ | Reserve the worst-case cost before each call, capped at $4 a day | A cap checked afterwards can be overrun by simultaneous calls | A crash wastes a little of the day's budget | |
 | D21 | If the cap can't be checked, the AI is switched off | Cost safety matters more than convenience | A database outage also disables intake | |
-| D22 | No retries on LLM calls | Bounds cost and waiting; the manual form is the retry | Brief outages are visible | Failures pass 2% |
+| D22 | LLM calls are retried only when Google answers 503 (busy), at most twice and inside the same 8 seconds | The free tier is often busy for a moment: 3 of our first 17 real calls failed, then 12 of 12 worked with two retries. The manual form is still the fallback | A busy moment can add about 2 seconds | Failures pass 2% |
 | D23 | Unknown values stay empty | Invented numbers would destroy trust | More for the visitor to fill in | |
-| D51 | Structured outputs shape the reply, and our own code reads it with Zod instead of the SDK's `messages.parse()` | `parse()` throws on a bad reply and the token counts go with it, so the real cost of that call couldn't be booked | A few more lines than the SDK helper | |
-| D52 | A call that times out or errors keeps its worst-case booking | It may still be billed, and counting too much is the safe side of D20 | Each failure uses $0.0025 of the day's $4 | Failures pass 2% |
+| D51 | Structured outputs shape the reply, and our own code checks it again with Zod | A shaped reply can still be cut off. Reading it ourselves keeps the token counts of a bad reply, so its cost is still booked | A few more lines than an SDK helper | |
+| D52 | A call that times out or errors keeps its worst-case booking | It may still be billed, and counting too much is the safe side of D20 | Each failure uses $0.009 of the day's $4 | Failures pass 2% |
 | D53 | The describe box appears only when `INTAKE_ENABLED` is true at build time | A box that always fails is worse than none, and the key and database arrive after the form | Turning it on or off needs a redeploy | |
 | D54 | After filling the form, one summary names what was estimated and what is still needed for each workload | It needs no change to every field, and the visitor still reviews before anything is calculated | The visitor has to find each named field | Interviewees miss an estimated value |
+| D61 ★ | Gemini 3.5 Flash-Lite on Google's free tier does the intake, instead of Claude Haiku | It costs nothing to run. It is still a small model doing a small-model job | Google may use the text and its reviewers may read it, so the page says so beside the box. Free limits are lower | Real customers use it, or the free limit runs out |
+| D62 | The intake is switched off for visitors in the EEA, Switzerland and the UK | Google's terms allow only the paid tier there | They fill in the form by hand | We move to a paid tier |
+| D63 | Free calls are still counted at Google's paid prices | The daily cap keeps limiting use, and it already holds if billing is turned on | The recorded cost isn't money we spent | |
 
 ## Security, privacy and delivery
 

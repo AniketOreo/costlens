@@ -96,7 +96,7 @@ This is the source for the "Is my data stored?" FAQ answer.
 | Data | Kept |
 |---|---|
 | Form contents before sharing | In the visitor's browser only |
-| Plain-English description | Never stored by us. It is sent to Anthropic to be processed |
+| Plain-English description | Never stored by us. It is sent to Google Gemini. On the free tier Google may use it to improve its products and its reviewers may read it, which the page says beside the box |
 | Reports | Until deletion is requested |
 | Leads | Until deletion is requested. Deleting one also removes its links and queued emails |
 | LLM cost records | 90 days |

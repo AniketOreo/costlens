@@ -18,7 +18,6 @@
     "update:rates": "node --experimental-strip-types --no-warnings scripts/update-rates.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
     "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
     "react": "19.3.1",

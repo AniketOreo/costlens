@@ -4,6 +4,7 @@ import type { CatalogModel } from "@/lib/pricing/types";
 import { cleanDraft } from "./clean";
 import { IntakeRequest } from "./schema";
 import { WORST_CASE_USD, type ExtractResult } from "./server-extract";
+import { isBlockedRegion } from "./server-region";
 
 /** Per visitor. Described in ARCHITECTURE.md. */
 export const RATE_LIMITS = [
@@ -39,6 +40,7 @@ export type IntakeDeps = {
 };
 
 const UNAVAILABLE = "The AI is unavailable right now. Fill in the form below instead. Your text is kept.";
+const BLOCKED_REGION = "The AI isn’t available in your country. Fill in the form below instead. Your text is kept.";
 
 export async function handleIntake(request: Request, deps: IntakeDeps): Promise<Response> {
   const requestId = crypto.randomUUID();
@@ -50,6 +52,10 @@ export async function handleIntake(request: Request, deps: IntakeDeps): Promise<
 
   if (!isAllowedOrigin(request, deps.allowedOrigins)) {
     return errorResponse(403, "BAD_ORIGIN", "This request came from another site.", requestId);
+  }
+  if (isBlockedRegion(request)) {
+    log({ outcome: "blocked_region" });
+    return errorResponse(503, "AI_UNAVAILABLE", BLOCKED_REGION, requestId);
   }
   const body = await readJsonBody(request);
   if (!body.ok) {

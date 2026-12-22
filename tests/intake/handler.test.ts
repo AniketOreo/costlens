@@ -151,4 +151,16 @@ describe("POST /api/v1/intake", () => {
     store.settle.mockRejectedValue(new Error("timeout"));
     expect((await send()).status).toBe(200);
   });
+
+  it("sends nothing to Google from countries where its free tier isn't allowed", async () => {
+    const { send, store, extract } = setup();
+    for (const country of ["DE", "NO", "CH", "GB"]) {
+      const response = await send(post(undefined, { "x-vercel-ip-country": country }));
+      expect(response.status).toBe(503);
+      expect(await errorCode(response)).toBe("AI_UNAVAILABLE");
+    }
+    expect(extract).not.toHaveBeenCalled();
+    expect(store.reserve).not.toHaveBeenCalled();
+    expect((await send(post(undefined, { "x-vercel-ip-country": "IN" }))).status).toBe(200);
+  });
 });

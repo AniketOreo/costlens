@@ -38,7 +38,7 @@ Turn on Dependabot and GitHub push protection in the repo settings.
 
 **Database changes:** apply with `supabase db push` before merging the code that needs them. Only add in one release; remove in a later one, so rolling back stays safe.
 
-**Rolling back:** use Vercel's instant rollback, then fix on a branch. To stop all LLM spending, set `INTAKE_ENABLED=false` and redeploy, or disable the key in the Anthropic Console, which takes effect without a deploy.
+**Rolling back:** use Vercel's instant rollback, then fix on a branch. To stop all LLM spending, set `INTAKE_ENABLED=false` and redeploy, or delete the key in Google AI Studio, which takes effect without a deploy.
 
 ### Environment variables
 
@@ -48,7 +48,7 @@ All are server-only except the first. They are validated when the server starts 
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Links and share images |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Database |
-| `ANTHROPIC_API_KEY`, `INTAKE_ENABLED`, `LLM_DAILY_CAP_USD` (4) | Intake |
+| `GEMINI_API_KEY`, `INTAKE_ENABLED`, `LLM_DAILY_CAP_USD` (4) | Intake |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_DAILY_LIMIT` (80) | Email |
 | `IP_HASH_SECRET`, `CRON_SECRET` | Rate limits, daily job |
 

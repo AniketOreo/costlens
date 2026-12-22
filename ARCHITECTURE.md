@@ -23,7 +23,7 @@ flowchart LR
   end
   subgraph Infra["Infrastructure"]
     DB[(Supabase Postgres)]
-    LLM[Claude Haiku 5.5]
+    LLM[Gemini 3.5 Flash-Lite]
     Mail[Resend]
   end
   Form -->|"plain English text"| API
@@ -43,7 +43,7 @@ One repo and one deployment, with hard lines inside it.
 | Layer | Owns | Must never |
 |---|---|---|
 | **Core** `lib/engine`, `lib/pricing`, `lib/contracts.ts` | Cost engine, price catalog, quality tiers, shared Zod schemas | Import React, Next, the database or the network. Read the clock |
-| **Frontend** `app` pages, `components` | Form, results, report page, accessibility | Hold a secret, contact Supabase, Claude or Resend, or do its own cost maths |
+| **Frontend** `app` pages, `components` | Form, results, report page, accessibility | Hold a secret, contact Supabase, Gemini or Resend, or do its own cost maths |
 | **Backend** `app/api`, `lib/intake`, `lib/database` | Validation, rate limits, LLM calls, storage, email | Trust totals sent by the browser. Return lead data |
 | **Infrastructure** `supabase/`, `.github/`, Vercel settings | Schema, database functions, CI, schedules, secrets | Contain product logic |
 
@@ -52,7 +52,7 @@ Two things enforce this: ESLint `no-restricted-imports` rules, and `import 'serv
 ## Data flow: plain English to report
 
 1. The visitor writes a description (2,000 characters at most) and it goes to `POST /api/v1/intake`.
-2. The server checks the rate limit, reserves the worst-case cost against the daily cap, then calls Claude with a JSON schema.
+2. The server checks the rate limit, reserves the worst-case cost against the daily cap, then calls Gemini with a JSON schema.
 3. The reply is validated again with Zod. Each field is marked `stated`, `inferred` or `missing`.
 4. The visitor reviews and edits the lines. **Nothing is calculated until they confirm.**
 5. The engine runs in the browser, so results are instant and need no server.
@@ -108,7 +108,7 @@ Real saving: **$3,115.09**. Working out the four levers separately and adding th
 - **TypeScript + Zod:** one schema gives the types, the API validation and the LLM output check.
 - **Supabase Postgres:** leads and reports are relational, and the spend cap needs atomic updates.
 - **Vercel and Resend:** least setup for the time available.
-- **Claude Haiku 5.5:** extraction is a small-model job. A cost tool that used a frontier model for it would contradict itself.
+- **Gemini 3.5 Flash-Lite, free tier:** extraction is a small-model job. A cost tool that used a frontier model for it would contradict itself.
 
 Deliberately absent: Redis, a queue, an ORM and a chart library.
 
@@ -117,15 +117,15 @@ Deliberately absent: Redis, a queue, an ORM and a chart library.
 | Control | Value |
 |---|---|
 | Input | 2,000 characters, rejected before any spend |
-| Output | `max_tokens` 2,000 (thinking included), effort `low`, at most 6 lines per description so the reply isn't cut off |
-| Time | 8-second timeout, no retries |
+| Output | `max_output_tokens` 2,000 (thinking included), thinking level `low`, at most 6 lines per description so the reply isn't cut off |
+| Time | 8 seconds in all. Up to two retries inside that, only when Google says it is busy (503) |
 | Per visitor | 5 calls per 10 minutes, 20 per day |
 | **Daily cap** | **$4.00**, leaving $1 of margin under the $5 limit |
-| Outer limit | Separate Anthropic workspace with a monthly limit, prepaid credit, auto-reload off |
+| Outer limit | A Google project with no billing account, so it can't be charged. Google refuses calls past its free limit |
 
-**How the cap holds.** Before each call, one atomic database update books $0.0025, above the worst case of $0.0021 (11,000 tokens in, 2,000 out). If that would pass $4.00, the call isn't made. Afterwards the booking is replaced by the real cost, about $0.0006. If the server crashes mid-call, the full booking stays, so mistakes overcount.
+**How the cap holds.** Before each call, one atomic database update books $0.009, above the worst case of $0.0083 (11,000 tokens in, 2,000 out). If that would pass $4.00, the call isn't made. Afterwards the booking is replaced by the call's own cost, about $0.002. These are Google's paid prices: the free tier charges nothing, but the cap already holds if billing is turned on. If the server crashes mid-call, the full booking stays, so mistakes overcount.
 
-**When the cap is hit,** or the database can't be reached, the intake returns `AI_UNAVAILABLE` and the manual form opens with the visitor's text kept. Everything else works. It resets at midnight UTC.
+**When the cap is hit,** Google's free limit is used up, or the database can't be reached, the intake returns `AI_UNAVAILABLE` and the manual form opens with the visitor's text kept. Everything else works. Our cap resets at midnight UTC, Google's limit at midnight Pacific time.
 
 ## Scalability, speed, reliability, security
 
@@ -141,7 +141,7 @@ Deliberately absent: Redis, a queue, an ORM and a chart library.
 ### Reliability
 | If this fails | Then |
 |---|---|
-| Claude | Manual form |
+| Gemini | Manual form |
 | Database | Calculator still works, cached reports still load, saving shows a retry message |
 | Resend | The lead is already saved and the email is retried daily, up to 5 attempts |
 | A double click or network retry | An idempotency key prevents duplicates |
@@ -171,7 +171,7 @@ IP addresses are stored only as keyed hashes and deleted within about 3 days. Th
 | GitHub | Code and CI | Free for public repos | Dec 20 |
 | Domain + DNS | Email sending, site address | Student Pack or paid | **Order Dec 20** |
 | Supabase | Database | 500 MB, pauses when idle | Dec 22 |
-| Anthropic API | Plain-English intake | None, $5 minimum purchase | Dec 22 |
+| Gemini API | Plain-English intake | Free. The limit is shown in Google AI Studio | Dec 22 |
 | Resend | Report email | 100 a day, 3,000 a month | Dec 23 |
 | Uptime monitor | Outage alerts | Optional | Dec 23 |
 

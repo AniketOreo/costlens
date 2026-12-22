@@ -1,5 +1,4 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allowedOrigins, hashKeyFromEnv, logEvent } from "@/lib/api/server-env";
 import { callFunction, rateLimiter } from "@/lib/database/rpc";
@@ -30,14 +29,13 @@ const supabaseStore = (db: SupabaseClient): IntakeStore => ({
 
 export function intakeDeps(): IntakeDeps {
   const db = database();
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   const cap = Number(process.env.LLM_DAILY_CAP_USD ?? 4);
-  const anthropic = apiKey ? new Anthropic({ apiKey }) : null;
 
   return {
     enabled: process.env.INTAKE_ENABLED === "true" && Number.isFinite(cap) && cap > 0,
     store: db && supabaseStore(db),
-    extract: anthropic && ((description) => extractDraft(anthropic, description, CATALOG.models)),
+    extract: apiKey ? (description) => extractDraft(apiKey, description, CATALOG.models) : null,
     hashKey: hashKeyFromEnv(),
     dailyCapUsd: cap,
     allowedOrigins: allowedOrigins(),

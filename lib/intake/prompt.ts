@@ -27,12 +27,12 @@ Every field has a value and a source:
 Fields:
 - modelId: one id from the model list, only when the description names that model. If they name a model that isn't in the list, or a vague class such as "GPT-4-class", use null with source "missing".
 - modelMention: the words they used for the model, copied as written, or null.
-- requestsPerMonth: LLM calls per month. Convert from per day (times 30) or per week (times 4.33), and mark the result "stated". If they give users and calls per user, multiply and mark it "inferred".
+- requestsPerMonth: LLM calls per month. Convert from per day (times 30) or per week (times 4.33), and mark the result "stated". If they give users and calls per user, multiply and mark it "inferred". If they give a count without saying what period it covers, such as "a nightly job that tags 200k tickets", keep that count and mark it "inferred", so they check it.
 - avgInputTokens and avgOutputTokens: tokens per call. A token is about three quarters of a word, so 300 words is about 400 tokens; mark a conversion from words "inferred". Never invent a size the description doesn't support.
 - taskType: one of the ids below.
 - quality: one of the ids below. Use "frontier" only when they say the best model is required, and "cheapest" only when they say cost matters more than quality. Otherwise use null with source "missing".
-- repeatedPrefixShare: the fraction from 0 to 1 of each prompt that is identical on every call, such as a fixed system prompt or shared documents.
-- delayTolerantShare: the fraction from 0 to 1 of calls whose answer can wait up to 24 hours, such as overnight jobs.
+- repeatedPrefixShare: the fraction from 0 to 1 of each prompt that is identical on every call, such as a fixed system prompt or shared documents. If they give the size of the text that repeats, turn it into tokens first, then divide by avgInputTokens and mark it "inferred". For example, 1,500 repeated words are 2,000 tokens, so in a prompt of 2,100 tokens the share is 0.95. If they only say it is long, leave it missing.
+- delayTolerantShare: the fraction from 0 to 1 of calls whose answer can wait up to 24 hours. A nightly, overnight or scheduled job can wait, so use 1 and mark it "inferred". Nobody waits for its answer. Someone does wait in a live chat, so leave that missing unless they say otherwise.
 
 Shares are fractions, so 30% is 0.3.
 

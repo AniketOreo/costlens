@@ -14,5 +14,11 @@ export default defineConfig({
     { name: "mobile", use: devices["Pixel 7"] },
   ],
   // The intake box is shown, but its endpoint is mocked in tests/e2e/intake.spec.ts.
-  webServer: { command: "npm run build && npm start -- -p 3100", url, timeout: 180_000, env: { INTAKE_ENABLED: "true" } },
+  // Blank keys win over .env.local, so a test can never write to a real database, spend money or send email.
+  webServer: {
+    command: "npm run build && npm start -- -p 3100",
+    url,
+    timeout: 180_000,
+    env: { INTAKE_ENABLED: "true", SUPABASE_URL: "", SUPABASE_SECRET_KEY: "", GEMINI_API_KEY: "", RESEND_API_KEY: "" },
+  },
 });

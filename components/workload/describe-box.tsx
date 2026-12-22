@@ -106,7 +106,8 @@ export function DescribeBox({ onFill }: { onFill: (draft: Draft) => boolean }) {
         Describe your setup
       </label>
       <p id="describe-hint" className="mt-1 text-ink-soft">
-        Claude Haiku reads it and fills in the form for you to check. Leave out customer data.
+        Google Gemini reads it and fills in the form for you to check. Google may use the text to improve its products,
+        and its reviewers may read it, so leave out names, customer data and anything confidential.
       </p>
       <textarea
         id="describe"

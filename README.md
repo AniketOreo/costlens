@@ -41,7 +41,7 @@ Names and defaults are in [.env.example](.env.example). What each one does is in
 1. **Database.** Create a Supabase project, then run [the migration](supabase/migrations/20261220000000_init.sql) once in its SQL Editor.
 2. **Site.** Import the repository into Vercel. Set `NEXT_PUBLIC_SITE_URL` to the site's address, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and two different random strings for `IP_HASH_SECRET` and `CRON_SECRET`. Deploy.
 3. **Check.** `/api/health` should answer `{"ok":true,"database":"up"}`.
-4. **Intake.** Add `ANTHROPIC_API_KEY` and `INTAKE_ENABLED=true`, then redeploy.
+4. **Intake.** Create a free key in [Google AI Studio](https://aistudio.google.com/api-keys), add it as `GEMINI_API_KEY` with `INTAKE_ENABLED=true`, then redeploy. The free tier may not serve visitors in the EEA, Switzerland or the UK, so they get the manual form.
 5. **Email.** Verify a domain in Resend, add `RESEND_API_KEY` and `EMAIL_FROM`, then redeploy. Email requested before this waits in the database, and the daily job sends it.
 
 `vercel.json` schedules the daily job. Releases, rollback and stopping all AI spending are in [docs/delivery.md](docs/delivery.md#deployment).

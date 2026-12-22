@@ -125,7 +125,7 @@ The server's totals are final. If prices changed while the page was open, the vi
 | 413 | `TOO_LARGE` (body over 32 KB) | Asks for shorter input |
 | 429 | `RATE_LIMITED` (with `Retry-After`) | Says how long to wait. The manual form still works |
 | 502 | `AI_INVALID_OUTPUT` | Opens the manual form, keeps the text |
-| 503 | `AI_UNAVAILABLE` (cap reached, timeout, outage or no key) | Opens the manual form, keeps the text |
+| 503 | `AI_UNAVAILABLE` (cap reached, timeout, outage, no key, or a country where the free tier isn't allowed) | Opens the manual form, keeps the text |
 | 503 | `STORAGE_UNAVAILABLE` | Keeps the results on screen and offers a retry |
 
 Messages never include provider errors or database text. The full cause is logged under `requestId`, without the description or email.
