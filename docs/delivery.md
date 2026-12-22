@@ -14,7 +14,7 @@ The brief needs 8 (at least 5 on the engine, 2 on LLM output). List each one in 
 | Browser | Playwright + axe | Manual journey, reload keeps the form, AI failure opens the form, no serious accessibility issues |
 | Live site | By hand | Intake, save, email arrives, share preview, Lighthouse |
 
-Tests never call the real LLM. They use saved replies, so they are free and repeatable. Prompt quality is checked separately with `npm run eval:intake`, and the results go in `PROMPTS.md`.
+Tests never call the real LLM. They use saved replies, so they are free and repeatable. Prompt quality is checked by hand with real descriptions, and what went wrong is recorded in `PROMPTS.md`.
 
 ## CI
 
