@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { calculateReport } from "@/lib/engine/calculate";
 import { CATALOG } from "@/lib/pricing/catalog";
@@ -6,7 +7,7 @@ import { lineReason } from "@/lib/results/explain";
 import { EXAMPLE_LINE } from "@/lib/workload/example";
 
 const SITE = "http://localhost:3000";
-const KEY = "5f0c1a52-7a34-4d6e-9f11-0a4b8f0f8a01";
+const KEY = randomUUID();
 const workload = { lines: [EXAMPLE_LINE] };
 
 function setup(deps: Partial<ReportDeps> = {}) {

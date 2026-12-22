@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { accessibilityViolations } from "./accessibility";
 
 // Saving is mocked in the browser, so these runs need no database and send no email. The endpoints are
 // covered by tests/reports and tests/leads. The example report and its image are real.
@@ -49,7 +49,7 @@ test("a visitor saves a report once, then shares it, emails it and asks for a ca
   await page.getByRole("button", { name: "Send it" }).click();
   await expect(page.getByText("Enter an email address like")).toBeVisible();
   await expect(email).toBeFocused();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
   await email.fill("founder@example.com");
   await page.getByLabel("Total LLM spend a month").first().selectOption({ label: "$1,000 to $10,000" });
   await page.getByRole("button", { name: "Send it" }).click();
@@ -122,7 +122,7 @@ test("a public report explains itself, stays out of search engines and has a pre
 
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
 
   await page.getByRole("link", { name: "Work out your own savings" }).click();
   await expect(page).toHaveURL("/calculator");

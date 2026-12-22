@@ -1,13 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { accessibilityViolations } from "./accessibility";
 
 /** The hand-checked example from ARCHITECTURE.md. */
-/** Runs axe once entrances have finished, so text is checked at its final colour, not mid-fade. */
-async function accessibilityCheck(page: Page) {
-  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
-  return new AxeBuilder({ page }).analyze();
-}
-
 async function fillFirstWorkload(page: Page) {
   const line = page.getByRole("region", { name: "Workload 1" });
   await line.getByLabel("Model you use today").selectOption({ label: "Claude Opus 5.5" });
@@ -30,7 +24,7 @@ test("a visitor fills in the form and sees what they could save", async ({ page 
   await submit(page);
   await expect(result(page)).toBeFocused();
   await expect(page.getByRole("region", { name: /You could save/ })).toContainText("$4,000");
-  expect((await accessibilityCheck(page)).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
 
   // The result follows later edits, so it never sits under different numbers.
   await page.getByLabel("Requests a month", { exact: true }).fill("400,000");
@@ -64,7 +58,7 @@ test("the results explain each change and compare the best options", async ({ pa
   await expect(note).toContainText("1 is frontier, 2 is strong");
   await page.keyboard.press("Escape");
   await expect(note).toBeHidden();
-  expect((await accessibilityCheck(page)).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
 });
 
 test("with reduced motion the results appear at once, with their final figures", async ({ page }) => {
@@ -164,7 +158,7 @@ test("amounts can be shown in another currency, and the choice is kept", async (
   await expect(results.getByRole("link", { name: "European Central Bank rate" })).toBeVisible();
   // Published prices stay in the provider's own currency.
   await expect(page.getByText("$4.00 input, $20.00 output")).toBeVisible();
-  expect((await accessibilityCheck(page)).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
 
   await page.getByRole("link", { name: "CostLens" }).click();
   await expect(page.getByRole("region", { name: "Try an example bill" })).toContainText("₹");
@@ -193,7 +187,7 @@ test("missing fields are explained, and the first one gets focus", async ({ page
   const model = page.getByLabel("Model you use today");
   await expect(model).toBeFocused();
   await expect(model).toHaveAccessibleDescription(/Choose the model you use today/);
-  expect((await accessibilityCheck(page)).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
 
   await model.selectOption({ label: "Claude Opus 5.5" });
   await expect(page.getByText("Fix 5 fields to see your savings.")).toBeVisible();

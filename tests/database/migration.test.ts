@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -70,7 +71,7 @@ describe("daily LLM spend cap", () => {
 });
 
 describe("reports", () => {
-  const KEY = "5f0c1a52-7a34-4d6e-9f11-0a4b8f0f8a01";
+  const KEY = randomUUID();
   const insert = (row: Record<string, unknown>) => {
     const columns = Object.keys(row);
     const values = Object.values(row).map((value) =>

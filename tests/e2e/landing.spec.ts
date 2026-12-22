@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { accessibilityViolations } from "./accessibility";
 
 test("a visitor can get from the landing page to the calculator", async ({ page }) => {
   await page.goto("/");
@@ -37,7 +37,7 @@ for (const path of ["/", "/calculator"]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
     ).toBe(0);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await accessibilityViolations(page)).toEqual([]);
   });
 }
 

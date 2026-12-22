@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { accessibilityViolations } from "./accessibility";
 
 // The endpoint is mocked in the browser, so these runs need no API key and spend nothing.
 // The endpoint itself is covered by tests/intake/handler.test.ts.
@@ -45,7 +45,7 @@ test("a description fills in the form, which the visitor then checks", async ({ 
 
   // Nothing is worked out until the visitor fills the gaps and asks.
   await expect(page.getByRole("heading", { name: /You could save/ })).toBeHidden();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await accessibilityViolations(page)).toEqual([]);
 });
 
 test("when the AI is unavailable, the text is kept and the form still works", async ({ page }) => {
