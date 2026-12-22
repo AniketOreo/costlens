@@ -73,7 +73,7 @@ One person can save many reports, and several people can save the same shared re
 ## Design rules
 
 - **Public and private data never share a table.** `reports` has no column that could hold an email or company.
-- **Reports are snapshots.** A shared link must show the same numbers next month, so the result is stored with its engine and catalog versions.
+- **Reports are snapshots.** A shared link must show the same numbers next month, so the result is stored with its engine and catalog versions, and with the prices and tiers of the models it mentions.
 - **Workload lines stay in JSON.** They are always read together and never edited. `model_ids` is pulled out so price alerts can find affected reports.
 - **Prices live in code, not the database.** Each change is reviewed, tested and visible in git, next to its source link.
 - **Money is `numeric`.** The engine works unrounded; rounding happens only on display.

@@ -10,7 +10,7 @@ The brief needs 8 (at least 5 on the engine, 2 on LLM output). List each one in 
 | Catalog | Vitest | Every price has an official URL and date. `PRICING_SOURCES.md` matches the catalog |
 | LLM output | Vitest | 1. Valid draft accepted. 2. Malformed JSON rejected. 3. Impossible numbers and unknown models become `missing`. 4. The brief's example gives two lines, with tagging as classification. 5. Timeout returns the fallback |
 | Database | Vitest + PGlite | Cap, rate limit, lead saving, email claiming, no browser-role access |
-| Privacy | Vitest | The public report contains no email or company |
+| Privacy | Vitest | The `reports` table has no column that could hold an email or company, and leads are never logged |
 | Browser | Playwright + axe | Manual journey, reload keeps the form, AI failure opens the form, no serious accessibility issues |
 | Live site | By hand | Intake, save, email arrives, share preview, Lighthouse |
 

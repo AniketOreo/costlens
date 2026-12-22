@@ -56,6 +56,12 @@ The README still needs its own "Decisions" section with 5 trade-offs. ★ marks 
 | D16 | The browser never contacts Supabase | No public database surface to secure | Every read passes through our server | |
 | D17 | The chart is hand-written SVG | Protects the mobile speed score | More work than a library | More chart types are needed |
 | D18 | Call requests are saved as leads, with no booking tool | Meterline is fictional, so there is no calendar | One less polished step | A real launch |
+| D55 | A saved report carries the prices and tiers it was worked out from | Its sentences quote list prices, so reading today's catalog would let an old report contradict its own figures | A few more KB per report | |
+| D56 | A report page is built once, on its first visit, then served as a static page | A missing report gets a real 404, link previews get their tags, and a shared link costs one database read however many people open it | The first visitor waits for the database | Reports can be edited |
+| D57 | `/report/example` is a real calculation at a fixed address | A visitor can see a finished report before entering anything, and the page and its image can be tested with no database | One address that isn't a random ID | |
+| D58 | Nothing is saved until the visitor asks for a link, an email or a call, and all three share one saved report | Results are free to look at, and one click never makes two reports | The page keeps an idempotency key per workload | |
+| D59 | Email is one `fetch` to Resend, not its SDK | It is one request. The outbox ID is the idempotency key, so a retry can't send twice | We write the timeout ourselves | We need more of its API |
+| D60 | Price alerts are recorded, then sent by hand after a price change | Prices are updated by hand too (D13), and a wrong automatic alert costs more trust than a late one | Someone has to remember | Prices change weekly |
 
 ## AI
 

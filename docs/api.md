@@ -1,6 +1,6 @@
 # API contracts
 
-JSON over HTTPS under `/api/v1`. No login. The workload schemas live in [lib/contracts.ts](../lib/contracts.ts) and the intake ones in [lib/intake/schema.ts](../lib/intake/schema.ts). The rest are added with their endpoints.
+JSON over HTTPS under `/api/v1`. No login. The workload schemas live in [lib/contracts.ts](../lib/contracts.ts) and the intake ones in [lib/intake/schema.ts](../lib/intake/schema.ts). The report and lead schemas are in `lib/contracts.ts` too. `POST /api/v1/events` isn't built: funnel events were first in the cut order.
 
 ## Communication patterns
 
@@ -19,7 +19,7 @@ JSON over HTTPS under `/api/v1`. No login. The workload schemas live in [lib/con
 | `POST /api/v1/intake` | Description to draft lines | `200` | 5 per 10 min, 20 per day |
 | `POST /api/v1/reports` | Recalculate and store a report | `201`, or `200` if repeated | 20 per hour |
 | `POST /api/v1/leads` | Save by email, ask for a call, or price alerts | `202` | 5 per hour, and 3 per day per email |
-| `POST /api/v1/events` | Funnel metrics | `204` | 60 per min |
+| `POST /api/v1/events` (not built) | Funnel metrics | `204` | 60 per min |
 | `GET /api/health` | Uptime check, including the database | `200` or `503` | Firewall only |
 | `GET /api/cron/daily` | Daily job | `200` | Needs `CRON_SECRET` |
 | `GET /report/:publicId` | Public report page | `200` or `404` | Cached |
@@ -97,11 +97,16 @@ After `IntakeDraft` passes, a second check sets any out-of-range number, unknown
 
 // POST /api/v1/reports (header Idempotency-Key: <uuid>) → 201
 { "publicId": "V1StGXR8_Z5jdHi6", "url": "https://…/report/V1StGXR8_Z5jdHi6",
-  "currentMonthlyUsd": 4000, "optimisedMonthlyUsd": 884.91 }
+  "currentMonthlyUsd": 4000, "optimisedMonthlyUsd": 448.33 }
 
 // POST /api/v1/leads → 202, the same whether or not the email is already known
 { "status": "accepted" }
+
+// GET /api/health → 200, or 503 when the database is "down". "off" means none is configured
+{ "ok": true, "database": "up" }
 ```
+
+`/report/example` is a fixed sample report that needs no database.
 
 The server's totals are final. If prices changed while the page was open, the visitor sees the server's numbers.
 
