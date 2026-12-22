@@ -1,8 +1,8 @@
-import type { TaskType } from "@/lib/contracts";
+import type { TaskType, WorkloadLine } from "@/lib/contracts";
 import { bandFor } from "@/lib/engine/cost";
 import type { LineResult } from "@/lib/engine/types";
 import type { Catalog, CatalogModel, Tier } from "@/lib/pricing/types";
-import { formatPrice } from "@/lib/format";
+import { formatCount, formatPrice } from "@/lib/format";
 import { QUALITY_LABELS } from "@/lib/workload/labels";
 
 /** Described in MODEL_TIERS.md. */
@@ -82,4 +82,16 @@ export function lineReason(result: LineResult, catalog: Catalog): string {
     return `Nothing cheaper meets ${quality} for ${task}, so you keep ${current.name} and ${how.join(" and ")}.`;
   }
   return `${current.name} is already the cheapest option we found that meets ${quality} for ${task}.`;
+}
+
+/** What the visitor entered, for people who only have the report. */
+export function usageSentence(line: WorkloadLine): string {
+  const sizes = `${formatCount(line.avgInputTokens)} tokens in and ${formatCount(line.avgOutputTokens)} out`;
+  const shares = [
+    line.repeatedPrefixShare > 0 && `${percent(line.repeatedPrefixShare)} of the input repeats`,
+    line.delayTolerantShare > 0 && `${percent(line.delayTolerantShare)} of requests can wait`,
+  ].filter((part) => typeof part === "string");
+  const extra = shares.length > 0 ? ` ${shares.join(", and ")}.` : "";
+  const each = line.requestsPerMonth === 1 ? "1 request a month" : `${formatCount(line.requestsPerMonth)} requests a month`;
+  return `${each}, averaging ${sizes}.${extra} Quality needed: ${QUALITY_LABELS[line.quality].name.toLowerCase()}.`;
 }

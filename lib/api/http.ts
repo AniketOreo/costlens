@@ -7,8 +7,11 @@ export type ErrorCode =
   | "BAD_ORIGIN"
   | "TOO_LARGE"
   | "RATE_LIMITED"
+  | "REPORT_NOT_FOUND"
+  | "IDEMPOTENCY_CONFLICT"
   | "AI_INVALID_OUTPUT"
-  | "AI_UNAVAILABLE";
+  | "AI_UNAVAILABLE"
+  | "STORAGE_UNAVAILABLE";
 
 const headers = (requestId: string, extra: Record<string, string> = {}) => ({
   "Cache-Control": "no-store",

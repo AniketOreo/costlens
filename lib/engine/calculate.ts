@@ -11,6 +11,9 @@ const EFFICIENT_BELOW_USD = 50;
 const CONSULTATION_ABOVE_USD = 1000;
 export const METERLINE_DISCOUNT = 0.2;
 
+/** Stored with every saved report. Raise it when the same input would give a different result or shape. */
+export const ENGINE_VERSION = "1";
+
 export class UnknownModelError extends Error {
   constructor(readonly modelId: string) {
     super(`Model not in the catalog: ${modelId}`);

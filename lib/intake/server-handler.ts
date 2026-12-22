@@ -1,4 +1,5 @@
 import { clientIp, errorResponse, isAllowedOrigin, jsonResponse, readJsonBody } from "@/lib/api/http";
+import { checkLimits, waitText, type HashKey, type RateLimiter } from "@/lib/api/rate-limit";
 import type { CatalogModel } from "@/lib/pricing/types";
 import { cleanDraft } from "./clean";
 import { IntakeRequest } from "./schema";
@@ -13,11 +14,7 @@ export const RATE_LIMITS = [
 export type CallStatus = "ok" | "invalid_output" | "timeout" | "error";
 
 /** The three database functions in the first migration. */
-export type IntakeStore = {
-  checkRateLimit(bucket: string, keyHash: string, limit: number, windowSeconds: number): Promise<{
-    allowed: boolean;
-    retryAfterSeconds: number;
-  }>;
+export type IntakeStore = RateLimiter & {
   /** Null when the day's cap would be passed. */
   reserve(worstCaseUsd: number, dailyCapUsd: number): Promise<string | null>;
   settle(
@@ -34,8 +31,7 @@ export type IntakeDeps = {
   enabled: boolean;
   store: IntakeStore | null;
   extract: ((description: string) => Promise<ExtractResult>) | null;
-  /** Turns an IP address into a key that can't be reversed without the server's secret. */
-  hashKey: ((ip: string) => string) | null;
+  hashKey: HashKey | null;
   dailyCapUsd: number;
   allowedOrigins: string[];
   models: CatalogModel[];
@@ -43,13 +39,6 @@ export type IntakeDeps = {
 };
 
 const UNAVAILABLE = "The AI is unavailable right now. Fill in the form below instead. Your text is kept.";
-
-const waitText = (seconds: number) => {
-  const minutes = Math.ceil(seconds / 60);
-  if (minutes < 60) return minutes === 1 ? "1 minute" : `${minutes} minutes`;
-  const hours = Math.ceil(minutes / 60);
-  return hours === 1 ? "1 hour" : `${hours} hours`;
-};
 
 export async function handleIntake(request: Request, deps: IntakeDeps): Promise<Response> {
   const requestId = crypto.randomUUID();
@@ -74,13 +63,8 @@ export async function handleIntake(request: Request, deps: IntakeDeps): Promise<
 
   // The limit is checked before anything else costs money. If the check fails, so does the request.
   try {
-    const keyHash = hashKey(clientIp(request));
-    const checks = await Promise.all(
-      RATE_LIMITS.map(({ bucket, limit, windowSeconds }) => store.checkRateLimit(bucket, keyHash, limit, windowSeconds)),
-    );
-    const blocked = checks.filter((check) => !check.allowed);
-    if (blocked.length > 0) {
-      const retryAfterSeconds = Math.max(...blocked.map((check) => check.retryAfterSeconds));
+    const retryAfterSeconds = await checkLimits(store, RATE_LIMITS, hashKey(clientIp(request)));
+    if (retryAfterSeconds !== null) {
       log({ outcome: "rate_limited" });
       return errorResponse(
         429,

@@ -1,6 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { CATALOG } from "@/lib/pricing/catalog";
+import { reportRow } from "@/lib/reports/server-handler";
+import { EXAMPLE_LINE } from "@/lib/workload/example";
 
 // Runs the real migration in an in-process Postgres. It has one connection, so
 // these tests check the rules, not behaviour under parallel load.
@@ -66,7 +69,46 @@ describe("daily LLM spend cap", () => {
   });
 });
 
+describe("reports", () => {
+  const KEY = "5f0c1a52-7a34-4d6e-9f11-0a4b8f0f8a01";
+  const insert = (row: Record<string, unknown>) => {
+    const columns = Object.keys(row);
+    const values = Object.values(row).map((value) =>
+      value && typeof value === "object" && !Array.isArray(value) ? JSON.stringify(value) : value,
+    );
+    return db.query(`insert into reports (${columns}) values (${columns.map((_, i) => `$${i + 1}`)})`, values);
+  };
+
+  it("accepts the row the app builds, once per idempotency key", async () => {
+    const row = reportRow({ lines: [EXAMPLE_LINE] }, CATALOG, KEY);
+    await insert(row);
+    const stored = await one<{ input: unknown; result: unknown; saving: string }>(
+      "select input, result, monthly_savings_usd as saving from reports where public_id = $1",
+      [row.public_id],
+    );
+    expect(stored.input).toEqual(row.input);
+    expect(stored.result).toEqual(row.result);
+    expect(Number(stored.saving)).toBeCloseTo(row.result.saving, 3);
+    // 23505 is the code the app reads as "already saved".
+    await expect(insert(reportRow({ lines: [EXAMPLE_LINE] }, CATALOG, KEY))).rejects.toMatchObject({ code: "23505" });
+  });
+
+  it("has no column that could hold a person or a company", async () => {
+    const columns = await rows<{ name: string }>(
+      "select column_name as name from information_schema.columns where table_name = 'reports'",
+    );
+    expect(columns.length).toBeGreaterThan(5);
+    expect(columns.filter(({ name }) => /mail|company|role|name|note/.test(name))).toEqual([]);
+  });
+});
+
 describe("leads and email", () => {
+  it("says which error means the report doesn't exist", async () => {
+    await expect(db.query("select save_lead('zzzzzzzzzzzzzzzz', 'a@example.com', 'save')")).rejects.toMatchObject({
+      code: "P0002",
+    });
+  });
+
   it("queues one email per report and purpose, and keeps the first company given", async () => {
     const first = await saveLead(" A@Example.com ", "save", "Acme");
     expect(first.id).not.toBeNull();
@@ -85,6 +127,14 @@ describe("leads and email", () => {
     expect(await rows("select * from claim_emails(10, 0)")).toEqual([]);
     expect(await rows("select * from claim_emails(10, 80)")).toHaveLength(1);
     expect(await rows("select * from claim_emails(10, 80)")).toEqual([]);
+  });
+
+  it("hands a failed email out again, and a sent one never", async () => {
+    const claim = () => rows<{ id: string }>("select * from claim_emails(10, 80)");
+    await db.exec("update email_outbox set status = 'failed', last_error = 'resend 500'");
+    expect(await claim()).toHaveLength(1);
+    await db.exec("update email_outbox set status = 'sent', sent_at = now()");
+    expect(await claim()).toEqual([]);
   });
 });
 
