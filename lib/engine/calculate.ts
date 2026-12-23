@@ -2,7 +2,16 @@ import type { Quality, Workload, WorkloadLine } from "@/lib/contracts";
 import { EASY_SHARE } from "@/lib/pricing/tiers";
 import type { Catalog, CatalogModel, Tier } from "@/lib/pricing/types";
 import { modelCost, type Techniques } from "./cost";
-import { LEVERS, type CostReport, type Lever, type LineResult, type ModelOption, type Verdict } from "./types";
+import {
+  LEVERS,
+  type ComparedModel,
+  type CostReport,
+  type Fit,
+  type Lever,
+  type LineResult,
+  type ModelOption,
+  type Verdict,
+} from "./types";
 
 const LOWEST_TIER: Record<Quality, Tier> = { frontier: 1, good_enough: 2, cheapest: 3 };
 const EASY_TIER: Tier = 3;
@@ -40,43 +49,51 @@ export function tierFor({ placements }: Catalog, modelId: string, task: Workload
   return placements.find((p) => p.modelId === modelId && p.task === task)?.tier ?? null;
 }
 
+/** Savings the visitor already has belong in today's bill, not in ours. */
+const techniquesToday = (line: WorkloadLine, current: CatalogModel): Techniques => ({
+  batch: line.alreadyBatching,
+  cache: line.alreadyCaching || !!current.cache?.automatic,
+});
+
+/** One main model, used as cheaply as it can be. `costs` has one bill per lever, in order. */
+type Candidate = { main: CatalogModel; easy: CatalogModel | null; costs: number[] };
+
+/** The cheapest way to run a line on one main model, with or without a small model for its easy requests. */
+function cheapestUse(main: CatalogModel, line: WorkloadLine, catalog: Catalog, today: Techniques): Candidate {
+  const easyModels = line.quality === "good_enough" ? suitableModels(catalog, line, EASY_TIER) : [];
+  const easyShare = EASY_SHARE[line.taskType];
+  const afterDowngrade = modelCost(main, line, line.requestsPerMonth, today);
+
+  const candidates = [null, ...easyModels.filter((easy) => easy !== main)].map((easy): Candidate => {
+    const cost = (use: Techniques) =>
+      easy
+        ? modelCost(main, line, line.requestsPerMonth * (1 - easyShare), use) +
+          modelCost(easy, line, line.requestsPerMonth * easyShare, use)
+        : modelCost(main, line, line.requestsPerMonth, use);
+    return {
+      main,
+      easy,
+      costs: [afterDowngrade, cost(today), cost({ ...today, batch: true }), cost({ batch: true, cache: true })],
+    };
+  });
+  // The first has no split, so a tie means no change.
+  return candidates
+    .filter(({ costs }) => costs[1] <= afterDowngrade)
+    .reduce((best, next) => (next.costs[3] < best.costs[3] ? next : best));
+}
+
 function calculateLine(line: WorkloadLine, catalog: Catalog): LineResult {
   const current = catalog.models.find((model) => model.id === line.modelId);
   if (!current) throw new UnknownModelError(line.modelId);
 
-  // Savings the visitor already has belong in today's bill, not in ours.
-  const today: Techniques = { batch: line.alreadyBatching, cache: line.alreadyCaching || !!current.cache?.automatic };
-  const withBatch: Techniques = { ...today, batch: true };
-  const withBoth: Techniques = { batch: true, cache: true };
-
+  const today = techniquesToday(line, current);
   const costToday = modelCost(current, line, line.requestsPerMonth, today);
-  const mainModels = [current, ...suitableModels(catalog, line, LOWEST_TIER[line.quality])].filter(
-    (model) => modelCost(model, line, line.requestsPerMonth, today) <= costToday,
-  );
-  const easyModels = line.quality === "good_enough" ? suitableModels(catalog, line, EASY_TIER) : [];
-  const easyShare = EASY_SHARE[line.taskType];
-
-  type Candidate = { main: CatalogModel; easy: CatalogModel | null; costs: number[] };
-  // The cheapest way to use each main model, in the order the models were tried.
-  const bestPerMain = new Map<CatalogModel, Candidate>();
-  for (const main of mainModels) {
-    const afterDowngrade = modelCost(main, line, line.requestsPerMonth, today);
-    for (const easy of [null, ...easyModels]) {
-      if (easy === main) continue;
-      const cost = (use: Techniques) =>
-        easy
-          ? modelCost(main, line, line.requestsPerMonth * (1 - easyShare), use) +
-            modelCost(easy, line, line.requestsPerMonth * easyShare, use)
-          : modelCost(main, line, line.requestsPerMonth, use);
-
-      const costs = [afterDowngrade, cost(today), cost(withBatch), cost(withBoth)];
-      if (costs[1] > afterDowngrade) continue;
-      const known = bestPerMain.get(main);
-      if (!known || costs[3] < known.costs[3]) bestPerMain.set(main, { main, easy, costs });
-    }
-  }
-  // A stable sort, and the current model is tried first, so a tie means no change.
-  const ranked = [...bestPerMain.values()].sort((a, b) => a.costs[3] - b.costs[3]);
+  // The current model comes first and the sort is stable, so a tie means no change.
+  const mainModels = new Set([current, ...suitableModels(catalog, line, LOWEST_TIER[line.quality])]);
+  const ranked = [...mainModels]
+    .map((main) => cheapestUse(main, line, catalog, today))
+    .filter(({ costs }) => costs[0] <= costToday)
+    .sort((a, b) => a.costs[3] - b.costs[3]);
   const { main, easy, costs } = ranked[0];
   const options: ModelOption[] = ranked.slice(0, OPTIONS_SHOWN).map((option) => ({
     modelId: option.main.id,
@@ -95,9 +112,38 @@ function calculateLine(line: WorkloadLine, catalog: Catalog): LineResult {
       monthlyCostAfter: costs[i],
       saving: (i === 0 ? costToday : costs[i - 1]) - costs[i],
     })),
-    recommendation: { modelId: main.id, easyModelId: easy?.id ?? null, easyShare: easy ? easyShare : 0 },
+    recommendation: { modelId: main.id, easyModelId: easy?.id ?? null, easyShare: easy ? EASY_SHARE[line.taskType] : 0 },
     options,
   };
+}
+
+/**
+ * Every model in the catalog on one line's workload, cheapest first, with the reason we would or wouldn't
+ * suggest it. Priced by the same code as the recommendation, so the two can't disagree.
+ */
+export function compareModels(line: WorkloadLine, catalog: Catalog): ComparedModel[] {
+  const current = catalog.models.find((model) => model.id === line.modelId);
+  if (!current) throw new UnknownModelError(line.modelId);
+  const today = techniquesToday(line, current);
+  const costToday = modelCost(current, line, line.requestsPerMonth, today);
+
+  return catalog.models
+    .map((model): ComparedModel => {
+      const tier = tierFor(catalog, model.id, line.taskType);
+      if (model !== current && line.avgInputTokens > model.maxInputTokens) {
+        return { modelId: model.id, tier, fit: "prompt_too_long", costs: null };
+      }
+      const { costs } = cheapestUse(model, line, catalog, today);
+      const fit = (): Fit => {
+        if (model === current) return "current";
+        if (model.retiresOn) return "retiring";
+        if (!model.recommendable) return "older";
+        if (tier === null || tier > LOWEST_TIER[line.quality]) return "below_quality";
+        return costs[0] <= costToday ? "suitable" : "dearer";
+      };
+      return { modelId: model.id, tier, fit: fit(), costs: { switchOnly: costs[0], afterChanges: costs[3] } };
+    })
+    .sort((a, b) => (a.costs?.afterChanges ?? Infinity) - (b.costs?.afterChanges ?? Infinity));
 }
 
 function verdictFor(saving: number): Verdict {

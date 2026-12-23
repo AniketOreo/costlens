@@ -7,6 +7,7 @@ import { PROVIDER_NAMES } from "@/lib/pricing/sources";
 import type { Catalog } from "@/lib/pricing/types";
 import { changesFor, lineReason, modelById, TIER_NAMES, usageSentence } from "@/lib/results/explain";
 import { TASK_LABELS } from "@/lib/workload/labels";
+import { AllModels } from "./all-models";
 import { Glossed, Term } from "./term";
 import { useReveal } from "./use-reveal";
 
@@ -30,6 +31,9 @@ export function LineBreakdown({
   const { line } = result;
   const current = modelById(catalog, line.modelId);
   const changes = changesFor(result, catalog);
+  const perThousand = (monthlyCost: number) => (monthlyCost / line.requestsPerMonth) * 1000;
+  // Under a cent it would round to nothing.
+  const showUnitCost = perThousand(result.monthlyCostAfter) >= 0.01;
   const headingId = `line-${position}-heading`;
   const ref = useReveal<HTMLElement>();
 
@@ -45,6 +49,9 @@ export function LineBreakdown({
           <p className="text-sm text-ink-soft">Today</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{money(result.monthlyCostToday)}</p>
           <p className="text-sm">a month on {current.name}</p>
+          {showUnitCost && (
+            <p className="mt-1 text-sm text-ink-soft">{money(perThousand(result.monthlyCostToday))} per 1,000 requests</p>
+          )}
         </div>
         <div className="bg-white py-3 sm:px-5">
           <p className="text-sm text-ink-soft">{changes.length ? "Change" : "No change"}</p>
@@ -71,6 +78,11 @@ export function LineBreakdown({
             </span>
           </p>
           <p className="text-sm">a month, leaving {money(result.monthlyCostAfter)}</p>
+          {showUnitCost && result.saving > SAME && (
+            <p className="mt-1 text-sm text-ink-soft">
+              {money(perThousand(result.monthlyCostAfter))} per 1,000 requests
+            </p>
+          )}
         </div>
       </div>
 
@@ -79,6 +91,8 @@ export function LineBreakdown({
       </p>
 
       <OptionsTable result={result} catalog={catalog} caption={`Best options for workload ${position}`} />
+      {/* A saved report keeps only the models it mentions, so there is no full list to compare. */}
+      {!showUsage && <AllModels result={result} catalog={catalog} position={position} />}
     </section>
   );
 }

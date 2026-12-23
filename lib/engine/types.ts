@@ -39,6 +39,26 @@ export type LineResult = {
   options: ModelOption[];
 };
 
+/** Why a model is or isn't suggested for a line. Only `current` and `suitable` can be recommended. */
+export type Fit =
+  | "current"
+  | "suitable"
+  /** Good enough, but a plain switch to it would raise the bill. */
+  | "dearer"
+  | "below_quality"
+  | "older"
+  | "retiring"
+  | "prompt_too_long";
+
+export type ComparedModel = {
+  modelId: string;
+  /** For this line's task. Null for a model we don't rate. */
+  tier: Tier | null;
+  fit: Fit;
+  /** The bill after changing the model and nothing else, and after every change. Null if the prompt is too long for it. */
+  costs: { switchOnly: number; afterChanges: number } | null;
+};
+
 /**
  * - `already_efficient`: under $50 a month to save, so say so.
  * - `savings`: the normal results page.

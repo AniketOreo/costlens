@@ -1,8 +1,8 @@
 import type { TaskType, WorkloadLine } from "@/lib/contracts";
 import { bandFor } from "@/lib/engine/cost";
-import type { LineResult } from "@/lib/engine/types";
+import type { ComparedModel, LineResult } from "@/lib/engine/types";
 import type { Catalog, CatalogModel, Tier } from "@/lib/pricing/types";
-import { formatCount, formatPrice } from "@/lib/format";
+import { formatCount, formatDate, formatPrice } from "@/lib/format";
 import { QUALITY_LABELS } from "@/lib/workload/labels";
 
 /** Described in MODEL_TIERS.md. */
@@ -82,6 +82,29 @@ export function lineReason(result: LineResult, catalog: Catalog): string {
     return `Nothing cheaper meets ${quality} for ${task}, so you keep ${current.name} and ${how.join(" and ")}.`;
   }
   return `${current.name} is already the cheapest option we found that meets ${quality} for ${task}.`;
+}
+
+/** The model in use always stays in view, to compare against. */
+export const meetsQualityBar = ({ fit }: ComparedModel) => fit === "current" || fit === "suitable" || fit === "dearer";
+
+/** Why a model in the full comparison is or isn't one to use. `pick` marks the recommended model. */
+export function fitText({ fit, tier }: ComparedModel, model: CatalogModel, pick: boolean): string {
+  switch (fit) {
+    case "current":
+      return pick ? "You use this now, and it’s our pick" : "You use this now";
+    case "suitable":
+      return pick ? "Our pick" : `Rated ${TIER_NAMES[tier!]}`;
+    case "dearer":
+      return `Rated ${TIER_NAMES[tier!]}, but a plain switch costs more`;
+    case "below_quality":
+      return "Below your quality bar";
+    case "older":
+      return "Older, or without a current public score";
+    case "retiring":
+      return `Shuts down on ${formatDate(model.retiresOn!)}`;
+    case "prompt_too_long":
+      return "Can’t take a prompt this long";
+  }
 }
 
 /** What the visitor entered, for people who only have the report. */
