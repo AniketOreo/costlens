@@ -2,14 +2,30 @@
 
 A free web app that shows engineers and founders how much they could save on their LLM API bill. Describe a workload, and it compares cheaper models, prompt caching, batch pricing and routing, with a source for every price. Built for Meterline, a fictional company, as a hiring assignment.
 
-> **Status, 22 December 2026:** all six features are built and tested: workload form, plain-English intake, cost engine, results, saved public reports with a preview image, and the email and call forms. Intake, saving and email start working once their keys are set. Going live is next.
-
-**Live site:** TODO
+**Live site:** https://costlens-meterline.vercel.app
 **Demo video:** TODO
+
+All six required features are built. Email requests are stored but not sent yet, because sending needs a domain verified in Resend.
 
 ## Screenshots
 
-TODO: at least three, once the main pages exist.
+![The landing page, with a working example of a $4,000 bill cut to $448](docs/screenshots/landing.png)
+
+**Describe your setup in your own words.** The AI fills in the form, and says what it estimated and what is still missing.
+
+![The description box, with a list of estimated and missing values](docs/screenshots/intake.png)
+
+**See the result.** Today's bill, what it could be, and the saving over a year.
+
+![Results: $4,000 a month today, $448 after the changes, $42,620 saved a year](docs/screenshots/results.png)
+
+**Check where it comes from.** Each change is priced on what the last one left, so nothing is counted twice.
+
+![A bar showing what each change saves, and the changes for one workload](docs/screenshots/breakdown.png)
+
+**Share it.** Every report has a public page that never shows an email or company.
+
+<img src="docs/screenshots/report-phone.png" alt="A shared report on a phone" width="300">
 
 ## Quick start
 
@@ -48,7 +64,13 @@ Names and defaults are in [.env.example](.env.example). What each one does is in
 
 ## Decisions
 
-TODO: five trade-offs, in my own words. Candidates are marked ★ in [decisions.md](decisions.md).
+Five trade-offs. The full list, with what would change each one, is in [decisions.md](decisions.md).
+
+1. **Savings are worked out one after another, not added up.** Caching a model you've just replaced saves nothing. In our worked example, adding each saving separately gives $5,038 on a $4,000 bill. The cost: the order decides how much credit each change gets, so a single change's figure is less meaningful than the total.
+2. **Meterline's 20% discount is kept out of the headline.** Otherwise every efficient setup would look like it had savings, and nobody would trust the tool. The cost: a smaller headline number on a page meant to bring in leads.
+3. **The AI only fills in the form.** Every price, sum and recommendation is ordinary code, so it gives the same answer twice and can be tested. The cost: advice is limited to rules we wrote, and it can't comment on someone's actual prompts.
+4. **The intake runs on Google's free Gemini tier instead of a paid model.** It costs nothing and can't run up a bill. The cost: Google may use the text, so the page says so beside the box. It is switched off in the EEA, Switzerland and the UK, and it is sometimes slow.
+5. **The cost engine runs in the browser and again on the server.** Results appear at once, and nobody can save a report with made-up savings. The cost: the engine's code and price list are sent to every visitor.
 
 ## More
 
