@@ -4,7 +4,7 @@ import { useMoney } from "@/components/currency/currency-store";
 import type { LineResult } from "@/lib/engine/types";
 import { formatCount, formatDate, formatPrice } from "@/lib/format";
 import { MODELS } from "@/lib/pricing/models";
-import { PROVIDER_NAMES } from "@/lib/pricing/sources";
+import { PROVIDER_NAMES } from "@/lib/pricing/providers";
 import type { CatalogModel, Provider } from "@/lib/pricing/types";
 import {
   asksAboutBatching,

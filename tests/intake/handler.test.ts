@@ -119,7 +119,7 @@ describe("POST /api/v1/intake", () => {
     expect(store.reserve).not.toHaveBeenCalled();
   });
 
-  it("doesn't call Claude once the day's cap is reached", async () => {
+  it("doesn't call the AI once the day's cap is reached", async () => {
     const { send, store, extract } = setup();
     store.reserve.mockResolvedValue(null);
     expect(await errorCode(await send())).toBe("AI_UNAVAILABLE");

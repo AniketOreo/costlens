@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Zod otherwise tests whether it may compile code at run time, which our security policy blocks and reports.
+z.config({ jitless: true });
+
 /** Shared by the form, the API and the engine. Described in docs/api.md. */
 
 export const TaskType = z.enum([

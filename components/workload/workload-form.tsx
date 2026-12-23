@@ -114,6 +114,8 @@ export function WorkloadForm({ intake = false }: { intake?: boolean }) {
         ? fieldId(firstWrong.id, FIELD_ORDER.find((field) => field in firstWrong.errors)!)
         : RESULTS_HEADING_ID,
     );
+    // Focus alone doesn't scroll when the heading is already peeking in at the bottom of the screen.
+    if (!firstWrong) document.getElementById(RESULTS_HEADING_ID)?.scrollIntoView();
   }
 
   return (

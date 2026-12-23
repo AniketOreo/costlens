@@ -7,7 +7,7 @@ import { compareModels } from "@/lib/engine/calculate";
 import { bandFor } from "@/lib/engine/cost";
 import type { ComparedModel, LineResult } from "@/lib/engine/types";
 import { formatPrice } from "@/lib/format";
-import { PROVIDER_NAMES } from "@/lib/pricing/sources";
+import { PROVIDER_NAMES } from "@/lib/pricing/providers";
 import type { Catalog, CatalogModel, Provider } from "@/lib/pricing/types";
 import { fitText, meetsQualityBar, modelById } from "@/lib/results/explain";
 

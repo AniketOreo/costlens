@@ -1,15 +1,7 @@
 import { TaskType } from "@/lib/contracts";
+import { PROVIDER_NAMES } from "./providers";
 import { PLACEMENTS } from "./tiers";
 import type { CatalogModel, PriceBand, Provider } from "./types";
-
-export const PROVIDER_NAMES: Record<Provider, string> = {
-  openai: "OpenAI",
-  anthropic: "Anthropic",
-  google: "Google Gemini",
-  mistral: "Mistral",
-  deepseek: "DeepSeek",
-  together: "Together AI (open-weight models)",
-};
 
 const NOTES: Partial<Record<Provider, string>> = {
   anthropic: "Caching prices are for the 5-minute cache.",

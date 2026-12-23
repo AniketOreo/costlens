@@ -23,6 +23,8 @@ test("a visitor fills in the form and sees what they could save", async ({ page 
   await expect(result(page)).toBeHidden();
   await submit(page);
   await expect(result(page)).toBeFocused();
+  // The results open at the top of the screen, not just peeking in at the bottom.
+  await expect.poll(() => result(page).evaluate((heading) => heading.getBoundingClientRect().top)).toBeLessThan(100);
   await expect(page.getByRole("region", { name: /You could save/ })).toContainText("$4,000");
   expect(await accessibilityViolations(page)).toEqual([]);
 

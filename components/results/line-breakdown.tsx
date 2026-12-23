@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { useMoney } from "@/components/currency/currency-store";
 import type { LineResult, ModelOption } from "@/lib/engine/types";
-import { PROVIDER_NAMES } from "@/lib/pricing/sources";
+import { PROVIDER_NAMES } from "@/lib/pricing/providers";
 import type { Catalog } from "@/lib/pricing/types";
 import { changesFor, lineReason, modelById, TIER_NAMES, usageSentence } from "@/lib/results/explain";
 import { TASK_LABELS } from "@/lib/workload/labels";

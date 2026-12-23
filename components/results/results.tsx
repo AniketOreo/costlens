@@ -61,7 +61,7 @@ export function Results({
             : "-mx-5 bg-ledger px-5 py-10 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-10"
         }
       >
-        <Heading id={RESULTS_HEADING_ID} tabIndex={-1} className="rise display scroll-mt-8 text-3xl sm:text-5xl">
+        <Heading id={RESULTS_HEADING_ID} tabIndex={-1} className="rise display scroll-mt-12 text-3xl sm:text-5xl">
           {shared
             ? efficient
               ? "This setup is already efficient"
