@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import type { WorkloadLine } from "@/lib/contracts";
 import { useMoney } from "@/components/currency/currency-store";
 import type { LineResult } from "@/lib/engine/types";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatCount, formatDate, formatPrice } from "@/lib/format";
 import { MODELS } from "@/lib/pricing/models";
 import { PROVIDER_NAMES } from "@/lib/pricing/sources";
 import type { CatalogModel, Provider } from "@/lib/pricing/types";
 import {
   asksAboutBatching,
   asksAboutCaching,
+  monthlyRequests,
   parseShare,
   type LineDraft,
   type LineErrors,
@@ -16,6 +17,7 @@ import {
 import { QUALITY_LABELS, TASK_LABELS } from "@/lib/workload/labels";
 import { CheckField, ChoiceField, NumberField, SelectField, ShareField } from "./fields";
 import { RequestBar } from "./request-bar";
+import { TokenCounter } from "./token-counter";
 
 export const fieldId = (lineId: number, field: keyof WorkloadLine) => `workload-${lineId}-${field}`;
 export const headingId = (lineId: number) => `workload-${lineId}`;
@@ -69,6 +71,8 @@ export function WorkloadLineFields({
   const money = useMoney();
   const model = MODELS.find((candidate) => candidate.id === line.modelId);
   const field = (name: keyof WorkloadLine) => ({ id: fieldId(line.id, name), error: errors[name] });
+  const daily = line.requestsPer === "day";
+  const monthly = monthlyRequests(line);
   const askCaching = asksAboutCaching(model) && parseShare(line.repeatedPrefixShare) > 0;
   const askBatching = asksAboutBatching(model) && parseShare(line.delayTolerantShare) > 0;
   const summary = [line.taskType && TASK_LABELS[line.taskType], model?.name].filter(Boolean).join(" on ");
@@ -148,12 +152,28 @@ export function WorkloadLineFields({
             <div className="grid gap-5 @xl:grid-cols-3">
               <NumberField
                 {...field("requestsPerMonth")}
-                label="Requests a month"
-                hint="Every call to the model counts."
-                presets={{ "10k": 10_000, "100k": 100_000, "1m": 1_000_000 }}
+                label={daily ? "Requests a day" : "Requests a month"}
+                hint={
+                  daily && monthly > 0
+                    ? `Over 30 days, that is ${formatCount(monthly)} a month.`
+                    : "Every call to the model counts."
+                }
+                presets={
+                  daily
+                    ? { "500": 500, "5k": 5000, "50k": 50_000 }
+                    : { "10k": 10_000, "100k": 100_000, "1m": 1_000_000 }
+                }
                 value={line.requestsPerMonth}
                 onChange={(requestsPerMonth) => onChange({ requestsPerMonth })}
-              />
+              >
+                <button
+                  type="button"
+                  onClick={() => onChange({ requestsPer: daily ? "month" : "day" })}
+                  className="mt-1 min-h-11 cursor-pointer text-sm font-medium underline underline-offset-4 hover:decoration-2"
+                >
+                  {daily ? "Count per month instead" : "Count per day instead"}
+                </button>
+              </NumberField>
               <NumberField
                 {...field("avgInputTokens")}
                 label="Input tokens each"
@@ -171,6 +191,7 @@ export function WorkloadLineFields({
                 onChange={(avgOutputTokens) => onChange({ avgOutputTokens })}
               />
             </div>
+            <TokenCounter id={`workload-${line.id}-counter`} onUse={onChange} />
           </Group>
 
           <Group title="Quality you need">

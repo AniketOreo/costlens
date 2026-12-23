@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { WorkloadForm } from "@/components/workload/workload-form";
+import { formatDate } from "@/lib/format";
+import { CATALOG } from "@/lib/pricing/catalog";
+import { pricesCheckedOn } from "@/lib/pricing/checked-on";
 
 export const metadata: Metadata = { title: "Calculator" };
 
@@ -12,6 +15,10 @@ export default function CalculatorPage() {
           <p className="mt-4 max-w-xl text-lg leading-relaxed">
             Add a workload for each job you run on an LLM, such as a support chat or a nightly summary. Your
             entries are saved in this browser only.
+          </p>
+          <p className="mt-4 text-ink-soft">
+            Compares {CATALOG.models.length} models from {new Set(CATALOG.models.map((model) => model.provider)).size}{" "}
+            providers. Prices checked on {formatDate(pricesCheckedOn(CATALOG))}.
           </p>
         </div>
       </div>

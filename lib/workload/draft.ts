@@ -13,6 +13,8 @@ const LineDraft = z.object({
   id: z.int().positive(),
   modelId: z.string().max(80),
   requestsPerMonth: typed,
+  /** What the number above counts. Drafts saved before this existed are monthly. */
+  requestsPer: z.enum(["month", "day"]).default("month"),
   avgInputTokens: typed,
   avgOutputTokens: typed,
   taskType: TaskType.or(z.literal("")),
@@ -33,6 +35,7 @@ export const emptyLine = (id: number): LineDraft => ({
   id,
   modelId: "",
   requestsPerMonth: "",
+  requestsPer: "month",
   avgInputTokens: "",
   avgOutputTokens: "",
   taskType: "",
@@ -70,6 +73,13 @@ export function parseAmount(text: string): number {
   return Math.round(Number(digits) * scale);
 }
 
+/** The same 30-day month as the engine's caching estimate. */
+export const DAYS_PER_MONTH = 30;
+
+/** NaN if the number can't be read. */
+export const monthlyRequests = (line: Pick<LineDraft, "requestsPerMonth" | "requestsPer">) =>
+  parseAmount(line.requestsPerMonth) * (line.requestsPer === "day" ? DAYS_PER_MONTH : 1);
+
 /** Percentage text to a fraction. Blank means 0, which claims no saving. */
 export function parseShare(text: string): number {
   const digits = text.replace(/[\s%]/g, "");
@@ -90,7 +100,7 @@ export function parseLine(line: LineDraft, models: CatalogModel[]): ParsedLine {
     modelId: model?.id,
     taskType: line.taskType,
     quality: line.quality,
-    requestsPerMonth: parseAmount(line.requestsPerMonth),
+    requestsPerMonth: monthlyRequests(line),
     avgInputTokens: parseAmount(line.avgInputTokens),
     avgOutputTokens: parseAmount(line.avgOutputTokens),
     repeatedPrefixShare: parseShare(line.repeatedPrefixShare),
@@ -101,7 +111,11 @@ export function parseLine(line: LineDraft, models: CatalogModel[]): ParsedLine {
   });
   if (parsed.success) return { ok: true, line: parsed.data };
   const fields = parsed.error.issues.map((issue) => issue.path[0] as keyof WorkloadLine);
-  return { ok: false, errors: Object.fromEntries(fields.map((field) => [field, ERRORS[field]])) };
+  const errors: LineErrors = Object.fromEntries(fields.map((field) => [field, ERRORS[field]]));
+  if (errors.requestsPerMonth && line.requestsPer === "day") {
+    errors.requestsPerMonth = "Enter a whole number from 1 to 33 million, such as 1,500.";
+  }
+  return { ok: false, errors };
 }
 
 /** The reverse of `parseLine`, for numbers that didn't come from typing. */
@@ -111,6 +125,7 @@ export function draftFromLine(id: number, line: WorkloadLine): LineDraft {
     ...line,
     id,
     requestsPerMonth: formatCount(line.requestsPerMonth),
+    requestsPer: "month",
     avgInputTokens: formatCount(line.avgInputTokens),
     avgOutputTokens: formatCount(line.avgOutputTokens),
     repeatedPrefixShare: percent(line.repeatedPrefixShare),

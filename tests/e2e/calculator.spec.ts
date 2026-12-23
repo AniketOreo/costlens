@@ -61,6 +61,70 @@ test("the results explain each change and compare the best options", async ({ pa
   expect(await accessibilityViolations(page)).toEqual([]);
 });
 
+test("every model can be compared on the visitor's workload", async ({ page }) => {
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await submit(page);
+  const line = page.getByRole("region", { name: "Workload 1: Chat on Claude Opus 5.5" });
+  await expect(line).toContainText("$20 per 1,000 requests");
+  await expect(line).toContainText("$2.24 per 1,000 requests");
+
+  await line.getByRole("button", { name: /Compare all \d+ models/ }).click();
+  const table = line.getByRole("table", { name: "What workload 1 would cost a month on each model" });
+  const rows = table.getByRole("row");
+  const first = rows.nth(1);
+  // Cheapest first, and the cheapest is the same model and bill as the recommendation.
+  await expect(first).toContainText("GPT-6.1 Terra");
+  await expect(first).toContainText("Our pick");
+  await expect(first).toContainText("$448");
+  await expect(table).not.toContainText("Below your quality bar");
+  const suitable = await rows.count();
+  expect(await accessibilityViolations(page)).toEqual([]);
+
+  const after = table.getByRole("columnheader", { name: "After every change" });
+  await expect(after).toHaveAttribute("aria-sort", "ascending");
+  await after.getByRole("button").click();
+  await expect(after).toHaveAttribute("aria-sort", "descending");
+  await expect(first).not.toContainText("Our pick");
+
+  await line.getByLabel("Show", { exact: true }).selectOption("all");
+  expect(await rows.count()).toBeGreaterThan(suitable);
+  await expect(table).toContainText("Below your quality bar");
+  await line.getByLabel("Provider", { exact: true }).selectOption({ label: "Anthropic" });
+  await expect(table).toContainText("Claude Opus 5.5");
+  await expect(table).not.toContainText("GPT-6.1 Terra");
+
+  // A provider with nothing good enough says so, instead of showing an empty table.
+  await line.getByLabel("Show", { exact: true }).selectOption("suitable");
+  await line.getByLabel("Provider", { exact: true }).selectOption({ label: "Mistral" });
+  await expect(line.getByText("No model from this provider meets your quality bar.")).toBeVisible();
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("a visitor who doesn't know their numbers can count a prompt and enter daily requests", async ({ page }) => {
+  await page.goto("/calculator");
+  await page.getByRole("button", { name: "Count tokens from a real prompt" }).click();
+  await page.getByLabel("Paste one full prompt or one response").fill("Answer the customer politely. ".repeat(40));
+  await expect(page.getByText("About 200 tokens")).toBeVisible();
+  await page.getByRole("button", { name: "Use as input" }).click();
+  await expect(page.getByLabel("Input tokens each", { exact: true })).toHaveValue("200");
+  expect(await accessibilityViolations(page)).toEqual([]);
+
+  await page.getByLabel("Requests a month", { exact: true }).fill("1,500");
+  await page.getByRole("button", { name: "Count per day instead" }).click();
+  const daily = page.getByLabel("Requests a day", { exact: true });
+  await expect(daily).toHaveValue("1,500");
+  await expect(daily).toHaveAccessibleDescription("Over 30 days, that is 45,000 a month.");
+
+  // The choice is kept. The pasted text is not.
+  await page.reload();
+  await expect(daily).toHaveValue("1,500");
+  await page.getByRole("button", { name: "Count tokens from a real prompt" }).click();
+  await expect(page.getByLabel("Paste one full prompt or one response")).toHaveValue("");
+});
+
 test("with reduced motion the results appear at once, with their final figures", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/calculator");

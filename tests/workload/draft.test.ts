@@ -15,6 +15,7 @@ const line: LineDraft = {
   id: 1,
   modelId: "claude-opus-5-5",
   requestsPerMonth: "200,000",
+  requestsPer: "month",
   avgInputTokens: "3k",
   avgOutputTokens: "400",
   taskType: "chat",
@@ -44,6 +45,15 @@ describe("reading typed numbers", () => {
 });
 
 describe("checking a draft", () => {
+  it("counts a daily volume as 30 days, and names the daily limit when it is too large", () => {
+    const daily = parse({ ...line, requestsPerMonth: "1,500", requestsPer: "day" });
+    expect(daily.ok && daily.line.requestsPerMonth).toBe(45_000);
+    const tooMany = parse({ ...line, requestsPerMonth: "40m", requestsPer: "day" });
+    expect(!tooMany.ok && tooMany.errors).toEqual({
+      requestsPerMonth: "Enter a whole number from 1 to 33 million, such as 1,500.",
+    });
+  });
+
   it("turns a complete draft into a workload", () => {
     expect(parse(line)).toEqual({
       ok: true,
@@ -93,6 +103,12 @@ describe("filling in the form from the landing page", () => {
 });
 
 describe("restoring a saved draft", () => {
+  it("reads a draft saved before daily volumes existed as monthly", () => {
+    const { requestsPer, ...older } = line;
+    expect(requestsPer).toBe("month");
+    expect(readDraft(JSON.stringify({ lines: [older] }))).toEqual({ lines: [line] });
+  });
+
   it("restores half-finished entries exactly as typed", () => {
     const draft = { lines: [{ ...line, requestsPerMonth: "40.0", modelId: "" }] };
     expect(readDraft(JSON.stringify(draft))).toEqual(draft);
