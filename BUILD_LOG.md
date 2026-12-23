@@ -20,3 +20,10 @@
 **Learned:** The model with the cheapest list price isn't always the cheapest bill. Once caching and batch discounts are counted, a dearer model can win, so the options are ranked by the final bill.
 **Stuck on:** The accessibility test failed on text contrast, but the colours were fine. It was checking the figures while they were still fading in. The tests now wait for the animation to finish.
 **Tomorrow:** Saving and sharing reports, the email and call forms, and the plain-English intake.
+
+## Day 4 -- 2026-12-22
+**Hours worked:** 3
+**Shipped today:** Finished the plain-English intake, which I'd started the evening before: describe a workload and the AI fills in the form, marking what it estimated and what's missing. It has limits per visitor and a $4 daily cap. Moved it from Claude Haiku to Gemini's free tier. Saved reports in Supabase, each with a public page and a preview image that never show an email or company. Added the email, price-alert and call forms. Filled in `PROMPTS.md`. Put the app live on Vercel. Assumption: a free AI tier is fine for this project, as long as the page says Google may use the text.
+**Learned:** A free AI service can be busy or slow. 3 of the first 17 real calls failed, so the app now retries, and it falls back to the normal form if the AI doesn't answer.
+**Stuck on:** CI failed on code that passed on my computer. The accessibility check was reading text while it was still fading in, and the secret scan mistook a made-up test ID for a real key. On the live site, the AI box also timed out when Google was slow, so I raised its limit from 8 to 20 seconds.
+**Tomorrow:** User interviews, the business documents, screenshots and the demo video.
