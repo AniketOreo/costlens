@@ -34,3 +34,10 @@
 **Learned:** The tool shrinks the bill Meterline earns from. So the best lead is the company with the largest bill left after the savings, not the one with the largest savings.
 **Stuck on:** The Lighthouse performance score for the same report page ranged from 60 to 100 on my computer, so one run proves little. I ran it seven times and used the median, 93. I also found that the results could stay almost hidden at the bottom of the screen after submitting, so the page now scrolls to them.
 **Tomorrow:** User interviews, the retrospective, the demo video and submitting.
+
+## Day 6 -- 2026-12-24
+**Hours worked:** 3
+**Shipped today:** Wrote the retrospective. Made the demo video with Claude Code, recorded from the live app. Checked every file against the brief again. Trimmed `GTM.md` and `UNIT_ECONOMICS.md` to fit the word limit, refreshed the exchange rates and rechecked all 34 model prices. Did not finish the three user interviews: I got two short written replies, and `CUSTOMER_CONVERSATIONS.md` says so.
+**Learned:** Some work needs no LLM. An engineer told me many of their cases never needed one at all. CostLens only compares models, so it misses that saving.
+**Stuck on:** The demo video. Showing the whole app in under 90 seconds meant choosing what to leave out.
+**Tomorrow:** Nothing left to build, as this is the last day. Next I'd have those three conversations, then let people enter the share of requests that need no LLM.

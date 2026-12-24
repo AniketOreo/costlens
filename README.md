@@ -3,7 +3,7 @@
 A free web app that shows engineers and founders how much they could save on their LLM API bill. Describe a workload, and it compares cheaper models, prompt caching, batch pricing and routing, with a source for every price. Built for Meterline, a fictional company, as a hiring assignment.
 
 **Live site:** https://costlens-meterline.vercel.app
-**Demo video:** TODO
+**Demo video:** https://youtu.be/vjuimfG0vXg (84 seconds)
 
 All six required features are built. Email requests are stored but not sent yet, because sending needs a domain verified in Resend.
 
