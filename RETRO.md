@@ -35,13 +35,20 @@ I added two rules. A nightly, overnight or scheduled job can wait. A count with 
 
 A third problem is only partly fixed. For "the same 3,000 word handbook, plus a short question", the repeated share came back as 0.95 on one run and blank on the next. I told the prompt to turn words into tokens first, with a worked example. It still gave 0.75 in 2 of 6 runs. That is too low rather than too high, so it understates the saving, and the page marks it as estimated.
 
+I learned that a wrong answer that looks right is worse than a blank. A blank makes the visitor stop and fill it in. A confident wrong number goes straight into the bill.
+
 ## 4. How I used AI coding tools
-TODO: which ones, for what, what I didn't trust them with, and one time they were wrong and I caught it.
+I used two tools. ChatGPT helped me plan the project and do research. Claude Code did most of the building: it wrote most of the code, tests and documents, and it debugged most of the failures. I chose the direction. I kept the name CostLens, asked for currencies other than dollars, picked four calculators to learn from, and moved the intake to a free AI model.
+
+There were three things I didn't trust AI with. I entered every key and password myself. I decided when to push, and nothing went live until I said so. And I didn't take its word that something worked.
+
+That last one mattered on 20 December. I opened the calculator in Chrome and couldn't find the example button or the "show changes" button. Claude Code had hidden both at desktop width on purpose, and its tests all passed, because no test looked for them at that size. Both now show at every size, with a test for it. Passing tests only prove what someone thought to test, so I kept opening the app myself after that.
+
+Inside the product the line is the same. AI reads the visitor's description and fills in a form, which they check. The prices, savings and recommendations are ordinary code with tests, because a wrong number there could cost someone money.
 
 ## 5. Self-rating
-<!-- 1 to 10, with one sentence of reasoning each. -->
-- **Discipline:** TODO
-- **Code quality:** TODO
-- **Design sense:** TODO
-- **Problem-solving:** TODO
-- **Product thinking:** TODO
+- **Discipline: 7.** I worked on every day of the project and have commits on five of them, but I left some things late. The user interviews were the worst case: I sent invitations on 21 December and was still looking for people on the last day.
+- **Code quality: 7.** The code is typed and well tested, with 138 unit tests and 56 browser test runs, and I can explain the main parts. Claude Code wrote most of it, so I can't claim a higher score as my own.
+- **Design sense: 8.** I shaped how it looks and works. I asked for smoother dropdowns, results that animate in, and underlined terms that explain themselves, so a founder can follow the page without knowing the jargon.
+- **Problem-solving: 8.** I found problems by using the app, such as the missing buttons, and chose a way round the ones I couldn't remove. When the paid AI model didn't fit, I moved to a free one and accepted its limits openly.
+- **Product thinking: 7.** I thought about what founders need to understand and learned from four other calculators, but I should have talked to real users before building, not after.
