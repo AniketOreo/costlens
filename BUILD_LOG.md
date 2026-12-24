@@ -27,3 +27,10 @@
 **Learned:** A free AI service can be busy or slow. 3 of the first 17 real calls failed, so the app now retries, and it falls back to the normal form if the AI doesn't answer.
 **Stuck on:** CI failed on code that passed on my computer. The accessibility check was reading text while it was still fading in, and the secret scan mistook a made-up test ID for a real key. On the live site, the AI box also timed out when Google was slow, so I raised its limit from 8 to 20 seconds.
 **Tomorrow:** User interviews, the business documents, screenshots and the demo video.
+
+## Day 5 -- 2026-12-23
+**Hours worked:** 2.5
+**Shipped today:** Looked at four other LLM cost calculators and added what fits the brief: a table comparing all 34 models on each workload, a prompt token counter, requests per day, cost per 1,000 requests and the date prices were checked. Wrote `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md` and `LANDING_COPY.md`. Added the live link, screenshots and trade-offs to the README. Checked the live site with mobile Lighthouse and made pages load less code. Assumption: the contract size, margin and conversion rates in `UNIT_ECONOMICS.md` are my estimates, marked (A).
+**Learned:** The tool shrinks the bill Meterline earns from. So the best lead is the company with the largest bill left after the savings, not the one with the largest savings.
+**Stuck on:** The Lighthouse performance score for the same report page ranged from 60 to 100 on my computer, so one run proves little. I ran it seven times and used the median, 93. I also found that the results could stay almost hidden at the bottom of the screen after submitting, so the page now scrolls to them.
+**Tomorrow:** User interviews, the retrospective, the demo video and submitting.
