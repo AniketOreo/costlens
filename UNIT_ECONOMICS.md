@@ -1,7 +1,5 @@
 # Unit economics
 
-<!-- 300 to 700 words. Show the maths and label every assumption. -->
-
 Meterline is fictional, so **(A)** marks my assumptions. The rest is arithmetic, the brief's 20% discount, or a figure from the app.
 
 ## What a customer is worth
@@ -23,7 +21,7 @@ Meterline sells capacity at 20% off list price. For every $100 of list-price usa
 
 **The catch: our tool shrinks what Meterline sells.** The example report cuts a $4,000 bill to $448. At 20% off, the remainder is worth only $4,304 a year to Meterline. A $12,000 contract needs $1,250 a month of list-price usage *left after* the savings. At the example's rate of saving, that team spends about $11,150 today.
 
-So the best lead is the largest remaining bill, not the largest saving. We store both, and sales should sort by the first.
+So the best lead is the largest remaining bill, not the largest saving. Sales should sort by it.
 
 ## Acquisition cost by channel
 
@@ -33,7 +31,7 @@ Nothing is spent on ads, so the cost is time, at $50 an hour **(A)**.
 - Setting up a customer takes 6 hours **(A)**: $300.
 - So every customer costs **$800** before any marketing.
 
-On top of that, 3% of reports lead to a call **(A)**. For bill reviews I use 20% **(A)**, because each company is hand-picked.
+On top, 3% of reports lead to a call **(A)**. For bill reviews I use 20% **(A)**, because each company is hand-picked.
 
 | Channel from [GTM.md](GTM.md) | Hours | Reports | Cost per report | Cost per customer |
 |---|---:|---:|---:|---:|
@@ -43,7 +41,7 @@ On top of that, 3% of reports lead to a call **(A)**. For bill reviews I use 20%
 | Routing index, from month 2 | 16 | 200 | $4.00 | **$1,467** |
 | Shared report links | 0 | 10 | $0 | $800 |
 
-Community answers cost more than a customer is worth. I'd do them for one month to learn, then stop. AI adds almost nothing: it runs on a free tier, and our own cap is $4 a day.
+Community answers cost more than a customer is worth, so I'd stop after the first month. AI adds almost nothing: it runs on a free tier, capped at $4 a day.
 
 ## Conversion needed: report, call, customer
 
@@ -54,14 +52,13 @@ Share of reports that must book a call, with 20% of calls buying:
 | Cost per report | To break even ($6,000) | For a healthy 3 to 1 ($2,000) |
 |---:|---:|---:|
 | $4 | 0.4% | 1.7% |
-| $10 | 1.0% | 4.2% |
 | $25 (first month's average) | 2.4% | 10.4% |
 
-At 3%, every row breaks even, but a report can cost **$7.20 at most** to reach 3 to 1. The first month misses that. The routing index and shared links are what fix it.
+At 3%, every row breaks even, but a report can cost **$7.20 at most** to reach 3 to 1. The first month misses that. The routing index and shared links fix it.
 
 ## What must be true for $1M ARR in 18 months
 
-$1,000,000 ÷ $12,000 = **84 active customers**. With a 2-year stay, about 4.2% leave each month, so Meterline must win more than 84.
+$1,000,000 ÷ $12,000 = **84 active customers**. With a 2-year stay, about 4.2% leave each month, so Meterline must win more.
 
 | | $12,000 contracts | $24,000 contracts |
 |---|---:|---:|
